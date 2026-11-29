@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recipe Card Studio</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --card-bg: #fffdf9;
+      --ink: #1f2421;
+      --accent: #9e3b24;
+      --border: #d8cfc0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #e9e4d9;
+      color: var(--ink);
+      display: flex;
+      height: 100vh;
+    }
+    .sidebar {
+      width: 390px;
+      background: #ffffff;
+      border-right: 1px solid #ccc;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sidebar h2 { margin: 0 0 4px; font-size: 18px; color: var(--accent); }
+    label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #555; display: block; margin-bottom: 3px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; line-height: 1.4; }
+    .row { display: flex; gap: 8px; }
+    .row > div { flex: 1; }
+    .btn-bar { display: flex; gap: 8px; margin-top: 4px; }
+    button {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #ece8df; color: #222; }
+    .btn-test { background: #eef4f8; color: #1d4e4e; border: 1px solid #b8ced4; }
+
+    .stage {
+      flex: 1;
+      overflow: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .preview-meta-bar {
+      font-size: 12px;
+      color: #444;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid #d5cfc2;
+      font-weight: 600;
+    }
+    .card-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.12);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .card.theme-classic { font-family: "Georgia", "Times New Roman", serif; }
+    .card.theme-editorial {
+      font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+      --accent: #1d4e4e;
+      --card-bg: #ffffff;
+    }
+
+    /* Format Dimensions */
+    .size-letter {
+      width: 8.5in;
+      min-height: 10.6in;
+      padding: 0.25in 0.3in;
+      --base-fs: 16px;
+      --item-gap: 5px;
+      --line-h: 1.42;
+      font-size: var(--base-fs);
+    }
+    .size-4x6 {
+      width: 6in;
+      height: 4in;
+      padding: 0.18in 0.22in;
+      --base-fs: 10.5px;
+      --item-gap: 2.5px;
+      --line-h: 1.3;
+      font-size: var(--base-fs);
+      overflow: hidden;
+    }
+    .size-3x5 {
+      width: 5in;
+      height: 3in;
+      padding: 0.14in 0.18in;
+      --base-fs: 9.5px;
+      --item-gap: 2px;
+      --line-h: 1.26;
+      font-size: var(--base-fs);
+      overflow: hidden;
+    }
+    .size-phone {
+      width: 390px;
+      min-height: 680px;
+      border-radius: 18px;
+      padding: 20px;
+      --base-fs: 16px;
+      --item-gap: 6px;
+      --line-h: 1.5;
+      font-size: var(--base-fs);
+    }
+
+    .card-header {
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .size-3x5 .card-header, .size-4x6 .card-header {
+      padding-bottom: 3px;
+      margin-bottom: 5px;
+    }
+    .card-title-wrap { flex: 1; min-width: 0; }
+    .card-title {
+      margin: 0;
+      font-size: 1.42em;
+      color: var(--accent);
+      line-height: 1.12;
+    }
+    .card-meta {
+      font-size: 0.84em;
+      color: #555;
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-page-badge {
+      font-size: 0.78em;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: 33% 67%;
+      gap: 16px;
+      flex: 1;
+    }
+    .size-4x6 .card-body {
+      grid-template-columns: 36% 64%;
+      gap: 12px;
+    }
+    .size-3x5 .card-body {
+      grid-template-columns: 38% 62%;
+      gap: 10px;
+    }
+    .size-phone .card-body,
+    .card-body.single-col {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .section-label {
+      font-size: 0.85em;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+      margin: 0 0 5px;
+    }
+    .size-3x5 .section-label, .size-4x6 .section-label {
+      margin: 0 0 3px;
+      padding-bottom: 1px;
+    }
+
+    ul.ing-list {
+      margin: 0;
+      padding-left: 15px;
+      font-size: 0.96em;
+      line-height: var(--line-h);
+    }
+    ul.ing-list li { margin-bottom: var(--item-gap); }
+
+    ol.step-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.96em;
+      line-height: var(--line-h);
+    }
+    ol.step-list li { margin-bottom: var(--item-gap); }
+    .step-subhead {
+      list-style: none;
+      margin-left: -18px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+    .card-footer {
+      margin-top: 8px;
+      padding-top: 5px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82em;
+      color: #444;
+      line-height: 1.3;
+    }
+    .size-3x5 .card-footer, .size-4x6 .card-footer {
+      margin-top: 5px;
+      padding-top: 3px;
+      font-size: 0.8em;
+    }
+
+    @media print {
+      @page { margin: 0.2in; }
+      body { background: #fff; height: auto; display: block; }
+      .sidebar, .preview-meta-bar { display: none !important; }
+      .stage { padding: 0; display: block; overflow: visible; }
+      .card-container { display: block; gap: 0; }
+      .card {
+        box-shadow: none;
+        border: 0.5pt solid #ccc;
+        margin: 0;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .card.size-letter {
+        width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        border: none;
+        padding: 0.05in 0.1in !important;
+      }
+      .card.size-4x6 {
+        width: 6in !important;
+        height: 4in !important;
+        padding: 0.16in 0.2in !important;
+        break-after: page;
+        page-break-after: always;
+      }
+      .card.size-3x5 {
+        width: 5in !important;
+        height: 3in !important;
+        padding: 0.12in 0.16in !important;
+        break-after: page;
+        page-break-after: always;
+      }
+      .card:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+      .card.size-phone {
+        width: 100% !important;
+        min-height: auto !important;
+        border: none;
+        border-radius: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Recipe Card Studio</h2>
+    <div class="row">
+      <div>
+        <label>Format / Size</label>
+        <select id="formatSelect">
+          <option value="size-letter">US Letter (1-Page Print)</option>
+          <option value="size-4x6">4x6 Index Card (6"x4")</option>
+          <option value="size-3x5">3x5 Index Card (5"x3")</option>
+          <option value="size-phone">Phone Cook View</option>
+        </select>
+      </div>
+      <div>
+        <label>Card Style</label>
+        <select id="themeSelect">
+          <option value="theme-classic">Classic Cream</option>
+          <option value="theme-editorial">Editorial Clean</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label>Paste Raw / PDF Text</label>
+      <textarea id="rawPaste" rows="2" placeholder="Paste recipe text or copied PDF text here..."></textarea>
+      <div class="btn-bar">
+        <button class="btn-secondary" id="parseBtn" style="padding:5px;">Auto-Split Pasted Text</button>
+        <button class="btn-test" id="sampleBtn" style="padding:5px;">Load Sample Tortilla</button>
+      </div>
+    </div>
+
+    <div>
+      <label>Recipe Title</label>
+      <input id="inTitle" type="text" />
+    </div>
+    <div class="row">
+      <div><label>Prep / Cook / Total</label><input id="inTimes" type="text" /></div>
+      <div><label>Yield / Servings</label><input id="inYield" type="text" /></div>
+    </div>
+    <div>
+      <label>Ingredients (one per line)</label>
+      <textarea id="inIngredients" rows="5"></textarea>
+    </div>
+    <div>
+      <label>Instructions (one step per line)</label>
+      <textarea id="inSteps" rows="7"></textarea>
+    </div>
+    <div>
+      <label>Notes / Nutrition</label>
+      <input id="inNotes" type="text" />
+    </div>
+
+    <div class="btn-bar">
+      <button class="btn-primary" id="printBtn">Print / Save PDF</button>
+      <button class="btn-secondary" id="fitBtn">Refit Layout</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="preview-meta-bar" id="sizeReadout">Format: US Letter (8.5" x 11")</div>
+    <div id="cardContainer" class="card-container"></div>
+  </div>
+
+  <script src="workspace.js"></script>
+</body>
+</html>

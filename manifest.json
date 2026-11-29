@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Recipe Card Studio",
+  "version": "1.0.0",
+  "description": "Turn any recipe webpage, PDF, or pasted text into a clean, single-page printable recipe card or mobile view.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": {
+    "default_title": "Card This Recipe"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
