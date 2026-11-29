@@ -1,12 +1,11 @@
 # Recipe Card Studio
 
-**Version:** 1.0.3
+**Version:** 1.0.4
 
-A Chrome Manifest V3 extension that turns any recipe webpage (via JSON-LD `Recipe` schema extraction) or pasted recipe text into a clean, printable recipe card or mobile-friendly cook view.
+A Chrome Manifest V3 extension that turns any recipe webpage or pasted recipe text into a clean, printable recipe card or mobile-friendly cook view.
 
 ## Features
 
-- **One-Click Web Extraction**: Extracts structured recipe data (`name`, `prepTime`, `cookTime`, `totalTime`, `recipeYield`, `recipeIngredient`, `recipeInstructions`) from `application/ld+json` schemas on the active tab, with a plain-text fallback when no schema is found.
 - **Multiple Card Formats**:
   - **US Letter** (`8.5" x 11"`)
   - **4x6 Index Card** (`6" x 4"`)
@@ -21,9 +20,19 @@ A Chrome Manifest V3 extension that turns any recipe webpage (via JSON-LD `Recip
 - `background.js` — Service worker that extracts recipe data from the active tab and opens the workspace
 - `workspace.html` — Studio UI, print/card layout styles, and preview stage
 - `workspace.js` — Recipe parsing, card rendering, typography scaling, and format/theme controls
-- `.gitignore` — Excludes `.pem` signing keys and `.crx` build artifacts
+- `.gitignore` — Excludes `.pem` signing keys
 
-## Installation (Unpacked Extension)
+## Installation
+
+### Option 1: Install from a `.crx` File
+
+1. Download or locate the `RecipeCardStudio.crx` file.
+2. Open `chrome://extensions/` in Chrome.
+3. Enable **Developer mode** (top-right toggle).
+4. Drag and drop `RecipeCardStudio.crx` onto the `chrome://extensions/` page.
+5. Click **Add extension** when prompted.
+
+### Option 2: Load Unpacked Extension
 
 1. Open `chrome://extensions/` in Chrome.
 2. Enable **Developer mode**.

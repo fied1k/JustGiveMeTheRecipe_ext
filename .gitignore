@@ -1,3 +1,2 @@
-# Extension signing keys and build artifacts
+# Extension signing keys
 *.pem
-*.crx

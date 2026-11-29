@@ -2,6 +2,13 @@
 
 All notable changes to **Recipe Card Studio** will be documented in this file.
 
+## [1.0.4] - 2026-11-29
+
+### Changed
+- Removed `*.crx` from `.gitignore` (keeping `*.pem` excluded).
+- Updated `README.md` to remove the One-Click Web Extraction section and add `.crx` installation instructions.
+- Bumped extension version in `manifest.json` from `1.0.3` to `1.0.4`.
+
 ## [1.0.3] - 2026-11-29
 
 ### Removed
