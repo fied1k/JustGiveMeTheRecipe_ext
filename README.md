@@ -1,6 +1,6 @@
 # JustGiveMeTheRecipe
 
-**Version:** 1.0.7
+**Version:** 1.0
 
 A Chrome Manifest V3 extension for **Chrome Browser on Windows and Mac** that turns any recipe webpage or pasted recipe text into a clean, printable recipe card or mobile-friendly cook view.
 
