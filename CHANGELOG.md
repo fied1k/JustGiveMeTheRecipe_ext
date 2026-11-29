@@ -2,6 +2,15 @@
 
 All notable changes to **Recipe Card Studio** will be documented in this file.
 
+## [1.0.3] - 2026-11-29
+
+### Removed
+- Removed `scripts/launch-dev.ps1` and `scripts/launch-dev.bat` (branded Chrome 137+ no longer supports `--load-extension`).
+
+### Changed
+- Updated `README.md` to reflect manual unpacked installation.
+- Bumped extension version in `manifest.json` from `1.0.2` to `1.0.3`.
+
 ## [1.0.2] - 2026-11-29
 
 ### Added
