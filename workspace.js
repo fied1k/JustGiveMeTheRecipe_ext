@@ -54,9 +54,9 @@ function makeStepElement(line) {
   return li;
 }
 
-function createCardShell(fmt, theme, title, metaText, isSingleCol) {
+function createCardShell(fmt, theme, font, title, metaText, isSingleCol) {
   const card = document.createElement("div");
-  card.className = `card ${fmt} ${theme}`;
+  card.className = `card ${fmt} ${theme} ${font}`;
 
   const header = document.createElement("div");
   header.className = "card-header";
@@ -122,13 +122,13 @@ function applyTypography(card, sizePx, fmt) {
   }
 }
 
-function buildFullSingleCard(data, fmt, theme) {
+function buildFullSingleCard(data, fmt, theme, font) {
   const metaParts = [];
   if (data.times) metaParts.push(data.times);
   if (data.yieldText) metaParts.push(`Yield: ${data.yieldText}`);
   const metaStr = metaParts.join("  |  ");
 
-  const { card, body } = createCardShell(fmt, theme, data.title, metaStr, fmt === "size-phone");
+  const { card, body } = createCardShell(fmt, theme, font, data.title, metaStr, fmt === "size-phone");
   const ingSec = addSection(body, "Ingredients", "ul", "ing-list");
   data.ingredients.forEach((item) => {
     const li = document.createElement("li");
@@ -151,7 +151,7 @@ function buildFullSingleCard(data, fmt, theme) {
   return card;
 }
 
-function buildPaginatedIndexCards(data, fmt, theme, fontSize) {
+function buildPaginatedIndexCards(data, fmt, theme, font, fontSize) {
   const container = el("cardContainer");
   container.innerHTML = "";
 
@@ -164,7 +164,7 @@ function buildPaginatedIndexCards(data, fmt, theme, fontSize) {
 
   function spawnCard(isFirst, singleCol) {
     const title = isFirst ? data.title : `${data.title} (cont.)`;
-    const shell = createCardShell(fmt, theme, title, isFirst ? metaStr : "", singleCol);
+    const shell = createCardShell(fmt, theme, font, title, isFirst ? metaStr : "", singleCol);
     applyTypography(shell.card, fontSize, fmt);
     container.appendChild(shell.card);
     cards.push(shell);
@@ -250,13 +250,14 @@ function buildPaginatedIndexCards(data, fmt, theme, fontSize) {
 function renderAndFit() {
   const fmt = el("formatSelect").value;
   const theme = el("themeSelect").value;
+  const font = el("fontSelect").value;
   const cfg = FORMAT_CONFIG[fmt] || FORMAT_CONFIG["size-letter"];
   const data = getRecipeData();
   const container = el("cardContainer");
   container.innerHTML = "";
 
   if (fmt === "size-phone") {
-    const card = buildFullSingleCard(data, fmt, theme);
+    const card = buildFullSingleCard(data, fmt, theme, font);
     applyTypography(card, 16, fmt);
     container.appendChild(card);
     el("sizeReadout").textContent = `Format: ${cfg.label}  |  Font: 16px`;
@@ -264,7 +265,7 @@ function renderAndFit() {
   }
 
   if (fmt === "size-letter") {
-    const card = buildFullSingleCard(data, fmt, theme);
+    const card = buildFullSingleCard(data, fmt, theme, font);
     container.appendChild(card);
 
     // Temporarily let height measure natural content so we can grow up to fill 1 page
@@ -284,7 +285,7 @@ function renderAndFit() {
   }
 
   // Index cards (4x6 and 3x5): strive for 1 readable card, split to multiple if needed
-  const singleCard = buildFullSingleCard(data, fmt, theme);
+  const singleCard = buildFullSingleCard(data, fmt, theme, font);
   container.appendChild(singleCard);
 
   let fitSize = null;
@@ -299,7 +300,7 @@ function renderAndFit() {
   if (fitSize !== null) {
     el("sizeReadout").textContent = `Format: ${cfg.label}  |  1 Card  |  Font: ${fitSize}px`;
   } else {
-    const totalCards = buildPaginatedIndexCards(data, fmt, theme, cfg.multiFs);
+    const totalCards = buildPaginatedIndexCards(data, fmt, theme, font, cfg.multiFs);
     el("sizeReadout").textContent =
       `Format: ${cfg.label}  |  ${totalCards} Cards (Auto-Split)  |  Font: ${cfg.multiFs}px`;
   }
@@ -341,6 +342,35 @@ el("printBtn").addEventListener("click", () => window.print());
 
 el("formatSelect").addEventListener("change", renderAndFit);
 el("themeSelect").addEventListener("change", renderAndFit);
+el("fontSelect").addEventListener("change", renderAndFit);
+
+function applySavedDefaults(defaultTheme, defaultFont) {
+  const themeSel = el("themeSelect");
+  const fontSel = el("fontSelect");
+  if (defaultTheme && Array.from(themeSel.options).some((o) => o.value === defaultTheme)) {
+    themeSel.value = defaultTheme;
+  }
+  if (defaultFont && Array.from(fontSel.options).some((o) => o.value === defaultFont)) {
+    fontSel.value = defaultFont;
+  }
+}
+
+el("saveDefaultBtn").addEventListener("click", () => {
+  const defaultTheme = el("themeSelect").value;
+  const defaultFont = el("fontSelect").value;
+  try {
+    localStorage.setItem("jgmtr_defaultTheme", defaultTheme);
+    localStorage.setItem("jgmtr_defaultFont", defaultFont);
+  } catch (e) {}
+  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+    chrome.storage.local.set({ defaultTheme, defaultFont });
+  }
+  const btn = el("saveDefaultBtn");
+  btn.textContent = "Saved ✓";
+  setTimeout(() => {
+    btn.textContent = "Set Default";
+  }, 1500);
+});
 
 el("parseBtn").addEventListener("click", () => {
   const lines = el("rawPaste").value.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -370,7 +400,9 @@ el("parseBtn").addEventListener("click", () => {
 });
 
 if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
-  chrome.storage.local.get("pendingRecipe", ({ pendingRecipe }) => {
+  chrome.storage.local.get(["pendingRecipe", "defaultTheme", "defaultFont"], (res) => {
+    applySavedDefaults(res.defaultTheme, res.defaultFont);
+    const pendingRecipe = res.pendingRecipe;
     if (!pendingRecipe) {
       loadSampleTortilla();
       return;
@@ -392,5 +424,11 @@ if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
     renderAndFit();
   });
 } else {
+  try {
+    applySavedDefaults(
+      localStorage.getItem("jgmtr_defaultTheme"),
+      localStorage.getItem("jgmtr_defaultFont")
+    );
+  } catch (e) {}
   loadSampleTortilla();
 }

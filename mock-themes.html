@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>JustGiveMeTheRecipe — Theme &amp; Font Mock Gallery</title>
+  <style>
+    @font-face {
+      font-family: "OpenDyslexic";
+      src: url("fonts/opendyslexic-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "OpenDyslexic";
+      src: url("fonts/opendyslexic-latin-700-normal.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Lexend";
+      src: url("fonts/lexend-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Lexend";
+      src: url("fonts/lexend-latin-700-normal.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #e9e4d9;
+      color: #1f2421;
+      min-height: 100vh;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #ffffff;
+      border-bottom: 1px solid #d2cbbd;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+    .toolbar-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #9e3b24;
+      margin-right: 8px;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .control-group label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #555;
+    }
+    .control-group select {
+      padding: 6px 10px;
+      border: 1px solid #c9c2b4;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      color: #1f2421;
+    }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      background: #f5f2eb;
+      border: 1px solid #dcd5c6;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-group input {
+      margin: 0;
+      accent-color: #9e3b24;
+    }
+
+    .gallery {
+      padding: 24px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4f4a40;
+      margin: 0 0 14px;
+    }
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    .card-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slot-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #3a362f;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #d5cfc2;
+    }
+    .slot-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e6efe9;
+      color: #1d4e4e;
+    }
+
+    /* Color Themes */
+    .theme-classic {
+      --card-bg: #fffdf9;
+      --ink: #1f2421;
+      --muted-ink: #555555;
+      --accent: #9e3b24;
+      --border: #d8cfc0;
+    }
+    .theme-editorial {
+      --card-bg: #ffffff;
+      --ink: #1f2421;
+      --muted-ink: #4e5959;
+      --accent: #1d4e4e;
+      --border: #cfd8d8;
+    }
+    .theme-soft-oat {
+      --card-bg: #f8f1e3;
+      --ink: #1c1e1c;
+      --muted-ink: #4d4a42;
+      --accent: #24527a;
+      --border: #dcd2be;
+    }
+    .theme-sage {
+      --card-bg: #f4f7f4;
+      --ink: #1d2822;
+      --muted-ink: #495950;
+      --accent: #2d6a4f;
+      --border: #c9d8cd;
+    }
+    .theme-terracotta {
+      --card-bg: #fbf5ee;
+      --ink: #2b1e1a;
+      --muted-ink: #5e4c45;
+      --accent: #a44227;
+      --border: #e0cbb9;
+    }
+    .theme-midnight {
+      --card-bg: #1b2024;
+      --ink: #eceff1;
+      --muted-ink: #b0bec5;
+      --accent: #e08e6d;
+      --border: #323b42;
+    }
+    .theme-mono {
+      --card-bg: #ffffff;
+      --ink: #000000;
+      --muted-ink: #222222;
+      --accent: #000000;
+      --border: #bbbbbb;
+    }
+
+    /* Font Families */
+    .font-serif { --card-font: "Georgia", "Times New Roman", serif; }
+    .font-sans { --card-font: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+    .font-slab { --card-font: "Charter", "Cambria", Georgia, serif; }
+    .font-opendyslexic { --card-font: "OpenDyslexic", Verdana, sans-serif; }
+    .font-atkinson { --card-font: "Atkinson Hyperlegible", Verdana, sans-serif; }
+    .font-lexend { --card-font: "Lexend", "Segoe UI", sans-serif; }
+    .font-verdana { --card-font: Verdana, "Comic Sans MS", sans-serif; }
+
+    /* Card Base */
+    .card {
+      background: var(--card-bg);
+      color: var(--ink);
+      font-family: var(--card-font);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .card.dyslexia-boost {
+      letter-spacing: 0.035em;
+      word-spacing: 0.14em;
+      --line-h-boost: 1.5;
+    }
+
+    /* Format Sizes */
+    .size-4x6 {
+      width: 6in;
+      min-height: 4in;
+      padding: 0.18in 0.22in;
+      --base-fs: 10.5px;
+      --item-gap: 3px;
+      --line-h: var(--line-h-boost, 1.34);
+      font-size: var(--base-fs);
+    }
+    .size-letter {
+      width: 8.5in;
+      padding: 0.28in 0.34in;
+      --base-fs: 15px;
+      --item-gap: 5px;
+      --line-h: var(--line-h-boost, 1.44);
+      font-size: var(--base-fs);
+    }
+    .size-phone {
+      width: 390px;
+      border-radius: 18px;
+      padding: 20px;
+      --base-fs: 15.5px;
+      --item-gap: 6px;
+      --line-h: var(--line-h-boost, 1.5);
+      font-size: var(--base-fs);
+    }
+
+    .card-header {
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.4em;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+    .card-meta {
+      font-size: 0.84em;
+      color: var(--muted-ink);
+      margin-top: 3px;
+    }
+    .card-page-badge {
+      font-size: 0.78em;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: 36% 64%;
+      gap: 14px;
+      flex: 1;
+    }
+    .size-phone .card-body {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .section-label {
+      font-size: 0.84em;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+      margin: 0 0 5px;
+    }
+    ul.ing-list, ol.step-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 0.95em;
+      line-height: var(--line-h);
+    }
+    ul.ing-list li, ol.step-list li {
+      margin-bottom: var(--item-gap);
+    }
+    .step-subhead {
+      list-style: none;
+      margin-left: -16px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+    .card-footer {
+      margin-top: 8px;
+      padding-top: 5px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82em;
+      color: var(--muted-ink);
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">JustGiveMeTheRecipe — Theme &amp; Font Mock</div>
+
+    <div class="control-group">
+      <label for="viewSelect">Gallery View</label>
+      <select id="viewSelect">
+        <option value="all-fonts">Compare All Fonts (with Selected Theme)</option>
+        <option value="all-themes">Compare All Themes (with Selected Font)</option>
+        <option value="single">Single Interactive Preview</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="formatSelect">Card Format</label>
+      <select id="formatSelect">
+        <option value="size-4x6">4x6 Index Card</option>
+        <option value="size-phone">Phone Cook View</option>
+        <option value="size-letter">US Letter</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="themeSelect">Color Theme</label>
+      <select id="themeSelect">
+        <option value="theme-classic">Classic Cream</option>
+        <option value="theme-editorial">Editorial Clean</option>
+        <option value="theme-soft-oat">Soft Oat (Low-Glare)</option>
+        <option value="theme-sage">Botanical Sage</option>
+        <option value="theme-terracotta">Heirloom Terracotta</option>
+        <option value="theme-midnight">Midnight Kitchen (Dark)</option>
+        <option value="theme-mono">Ink-Saver Mono</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="fontSelect">Font Family</label>
+      <select id="fontSelect">
+        <optgroup label="Dyslexia-Friendly Fonts">
+          <option value="font-opendyslexic">OpenDyslexic</option>
+          <option value="font-atkinson">Atkinson Hyperlegible</option>
+          <option value="font-lexend">Lexend</option>
+          <option value="font-verdana">Verdana (System)</option>
+        </optgroup>
+        <optgroup label="Standard Fonts">
+          <option value="font-serif">Classic Serif (Georgia)</option>
+          <option value="font-sans">Editorial Sans (Segoe UI)</option>
+          <option value="font-slab">Modern Slab (Charter/Cambria)</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <label class="checkbox-group">
+      <input type="checkbox" id="boostToggle" />
+      <span>Dyslexia Spacing Boost</span>
+    </label>
+  </div>
+
+  <div class="gallery">
+    <h2 class="section-heading" id="galleryHeading">Comparing All Fonts</h2>
+    <div class="grid" id="galleryGrid"></div>
+  </div>
+
+  <script>
+    const THEMES = [
+      { id: "theme-classic", label: "Classic Cream", badge: "Warm Paper" },
+      { id: "theme-editorial", label: "Editorial Clean", badge: "Crisp White" },
+      { id: "theme-soft-oat", label: "Soft Oat", badge: "Low-Glare / Dyslexia" },
+      { id: "theme-sage", label: "Botanical Sage", badge: "Soft Green" },
+      { id: "theme-terracotta", label: "Heirloom Terracotta", badge: "Parchment" },
+      { id: "theme-midnight", label: "Midnight Kitchen", badge: "Dark Mode" },
+      { id: "theme-mono", label: "Ink-Saver Mono", badge: "High Contrast" }
+    ];
+
+    const FONTS = [
+      { id: "font-opendyslexic", label: "OpenDyslexic", badge: "Dyslexia-Friendly" },
+      { id: "font-atkinson", label: "Atkinson Hyperlegible", badge: "Dyslexia-Friendly" },
+      { id: "font-lexend", label: "Lexend", badge: "Dyslexia-Friendly" },
+      { id: "font-verdana", label: "Verdana (System)", badge: "Dyslexia-Friendly" },
+      { id: "font-serif", label: "Classic Serif (Georgia)", badge: "Standard" },
+      { id: "font-sans", label: "Editorial Sans (Segoe UI)", badge: "Standard" },
+      { id: "font-slab", label: "Modern Slab (Charter)", badge: "Standard" }
+    ];
+
+    function buildRecipeCard(themeId, fontId, formatId, boost) {
+      const card = document.createElement("div");
+      card.className = `card ${formatId} ${themeId} ${fontId}${boost ? " dyslexia-boost" : ""}`;
+      card.innerHTML = `
+        <div class="card-header">
+          <div>
+            <h1 class="card-title">Best Ever Homemade Flour Tortillas</h1>
+            <div class="card-meta">Prep: 25 mins | Rest: 15 mins | Cook: 25 mins  |  Yield: 16 tortillas</div>
+          </div>
+          <div class="card-page-badge">Card 1 of 1</div>
+        </div>
+        <div class="card-body">
+          <div>
+            <h3 class="section-label">Ingredients</h3>
+            <ul class="ing-list">
+              <li>3 cups all-purpose flour</li>
+              <li>1 tsp kosher salt (Morton's)</li>
+              <li>1 tsp baking powder</li>
+              <li>1/3 cup olive or vegetable oil</li>
+              <li>1 cup warm water</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="section-label">Instructions</h3>
+            <ol class="step-list">
+              <li class="step-subhead">By Hand:</li>
+              <li>Combine flour, salt, and baking powder in a medium bowl.</li>
+              <li>Make a well, add oil and warm water, and stir into a shaggy ball.</li>
+              <li>Knead on a lightly floured surface 1-2 mins until smooth.</li>
+              <li class="step-subhead">Shaping &amp; Cooking:</li>
+              <li>Divide into 16 balls, flatten gently, cover, and rest 15+ mins.</li>
+              <li>Roll into 6-7 inch circles and cook in a dry pan 45-60 sec per side.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="card-footer">125 kcal | Store airtight 24 hrs at room temp, 1 wk refrigerated, or freeze separated with parchment.</div>
+      `;
+      return card;
+    }
+
+    function render() {
+      const view = document.getElementById("viewSelect").value;
+      const formatId = document.getElementById("formatSelect").value;
+      const selectedTheme = document.getElementById("themeSelect").value;
+      const selectedFont = document.getElementById("fontSelect").value;
+      const boost = document.getElementById("boostToggle").checked;
+
+      const grid = document.getElementById("galleryGrid");
+      const heading = document.getElementById("galleryHeading");
+      grid.innerHTML = "";
+
+      if (view === "all-fonts") {
+        const themeObj = THEMES.find((t) => t.id === selectedTheme);
+        heading.textContent = `Comparing All Fonts — Theme: ${themeObj.label}`;
+        FONTS.forEach((f) => {
+          const slot = document.createElement("div");
+          slot.className = "card-slot";
+          slot.innerHTML = `<div class="slot-label"><span>${f.label}</span><span class="slot-badge">${f.badge}</span></div>`;
+          slot.appendChild(buildRecipeCard(selectedTheme, f.id, formatId, boost));
+          grid.appendChild(slot);
+        });
+      } else if (view === "all-themes") {
+        const fontObj = FONTS.find((f) => f.id === selectedFont);
+        heading.textContent = `Comparing All Color Themes — Font: ${fontObj.label}`;
+        THEMES.forEach((t) => {
+          const slot = document.createElement("div");
+          slot.className = "card-slot";
+          slot.innerHTML = `<div class="slot-label"><span>${t.label}</span><span class="slot-badge">${t.badge}</span></div>`;
+          slot.appendChild(buildRecipeCard(t.id, selectedFont, formatId, boost));
+          grid.appendChild(slot);
+        });
+      } else {
+        const themeObj = THEMES.find((t) => t.id === selectedTheme);
+        const fontObj = FONTS.find((f) => f.id === selectedFont);
+        heading.textContent = `Interactive Preview — ${themeObj.label} + ${fontObj.label}`;
+        const slot = document.createElement("div");
+        slot.className = "card-slot";
+        slot.innerHTML = `<div class="slot-label"><span>${themeObj.label} + ${fontObj.label}</span><span class="slot-badge">${fontObj.badge}</span></div>`;
+        slot.appendChild(buildRecipeCard(selectedTheme, selectedFont, formatId, boost));
+        grid.appendChild(slot);
+      }
+    }
+
+    ["viewSelect", "formatSelect", "themeSelect", "fontSelect", "boostToggle"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    render();
+  </script>
+</body>
+</html>

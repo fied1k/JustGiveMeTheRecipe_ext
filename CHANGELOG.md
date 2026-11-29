@@ -2,6 +2,17 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.1] - 2026-11-29
+
+### Added
+- Added 7 color themes (`Classic Cream`, `Editorial Clean`, `Soft Oat`, `Botanical Sage`, `Heirloom Terracotta`, `Midnight Kitchen`, `Ink-Saver Mono`) in `workspace.html`.
+- Added 7 font families including bundled offline dyslexia-friendly fonts (`OpenDyslexic`, `Atkinson Hyperlegible`, `Lexend`, and `Verdana`) in `fonts/` and `workspace.html`.
+- Added **Set Default** persistence (`chrome.storage.local` + `localStorage` fallback) in `workspace.js` so users can save their preferred default color theme and font.
+- Added `mock-themes.html` standalone theme and font comparison gallery.
+
+### Changed
+- Bumped extension version in `manifest.json` from `1.0` to `1.1`.
+
 ## [1.0] - 2026-11-29
 
 ### Changed
