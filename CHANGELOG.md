@@ -2,6 +2,12 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.0.6] - 2026-11-29
+
+### Changed
+- Updated `README.md` to note compatibility with Chrome Browser on Windows and Mac and marked Option 1 (`.crx` install) as Recommended.
+- Bumped extension version in `manifest.json` from `1.0.5` to `1.0.6`.
+
 ## [1.0.5] - 2026-11-29
 
 ### Changed
