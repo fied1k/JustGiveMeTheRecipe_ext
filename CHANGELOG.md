@@ -2,6 +2,12 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.0.7] - 2026-11-29
+
+### Changed
+- Reordered installation options in `README.md` so Load Unpacked Extension is Option 1 (Recommended) and `.crx` install is Option 2.
+- Bumped extension version in `manifest.json` from `1.0.6` to `1.0.7`.
+
 ## [1.0.6] - 2026-11-29
 
 ### Changed
