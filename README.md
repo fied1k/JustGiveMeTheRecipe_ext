@@ -1,6 +1,6 @@
-# Recipe Card Studio
+# JustGiveMeTheRecipe
 
-**Version:** 1.0.4
+**Version:** 1.0.5
 
 A Chrome Manifest V3 extension that turns any recipe webpage or pasted recipe text into a clean, printable recipe card or mobile-friendly cook view.
 
@@ -26,15 +26,15 @@ A Chrome Manifest V3 extension that turns any recipe webpage or pasted recipe te
 
 ### Option 1: Install from a `.crx` File
 
-1. Download or locate the `RecipeCardStudio.crx` file.
+1. Download or locate the `JustGiveMeTheRecipe.crx` file.
 2. Open `chrome://extensions/` in Chrome.
 3. Enable **Developer mode** (top-right toggle).
-4. Drag and drop `RecipeCardStudio.crx` onto the `chrome://extensions/` page.
+4. Drag and drop `JustGiveMeTheRecipe.crx` onto the `chrome://extensions/` page.
 5. Click **Add extension** when prompted.
 
 ### Option 2: Load Unpacked Extension
 
 1. Open `chrome://extensions/` in Chrome.
 2. Enable **Developer mode**.
-3. Click **Load unpacked** and select the `RecipeCardStudio` folder.
-4. Navigate to any recipe page and click the **Recipe Card Studio** ("Card This Recipe") toolbar icon.
+3. Click **Load unpacked** and select the `JustGiveMeTheRecipe` folder.
+4. Navigate to any recipe page and click the **JustGiveMeTheRecipe** ("Card This Recipe") toolbar icon.

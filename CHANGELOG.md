@@ -1,6 +1,12 @@
 # Changelog
 
-All notable changes to **Recipe Card Studio** will be documented in this file.
+All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
+
+## [1.0.5] - 2026-11-29
+
+### Changed
+- Renamed project and extension from `Recipe Card Studio` to `JustGiveMeTheRecipe` in `manifest.json`, `workspace.html`, `README.md`, and `CHANGELOG.md`.
+- Bumped extension version in `manifest.json` from `1.0.4` to `1.0.5`.
 
 ## [1.0.4] - 2026-11-29
 
