@@ -2,6 +2,16 @@
 
 All notable changes to **Recipe Card Studio** will be documented in this file.
 
+## [1.0.2] - 2026-11-29
+
+### Added
+- Added `scripts/launch-dev.ps1` and `scripts/launch-dev.bat` for one-click Chrome dev testing with `--load-extension`.
+- Added `.gitignore` to exclude `*.pem` signing keys and `*.crx` packages.
+
+### Changed
+- Updated `README.md` with one-click dev launcher instructions and project structure.
+- Bumped extension version in `manifest.json` from `1.0.1` to `1.0.2`.
+
 ## [1.0.1] - 2026-11-29
 
 ### Added
