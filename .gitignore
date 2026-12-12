@@ -1,2 +1,12 @@
-# Extension signing keys
+# Extension signing keys & packages
 *.pem
+*.crx
+*.zip
+
+# Local agent / IDE / scratch files
+.gemini/
+.github/
+.vscode/
+skills/
+HANDOVER.md
+npminit.ps1

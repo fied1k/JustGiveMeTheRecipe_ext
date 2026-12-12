@@ -3,59 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <title>JustGiveMeTheRecipe</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon32.png" />
+  <link rel="stylesheet" href="themes.css" />
   <style>
-    @font-face {
-      font-family: "OpenDyslexic";
-      src: url("fonts/opendyslexic-latin-400-normal.woff2") format("woff2");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "OpenDyslexic";
-      src: url("fonts/opendyslexic-latin-700-normal.woff2") format("woff2");
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Atkinson Hyperlegible";
-      src: url("fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Atkinson Hyperlegible";
-      src: url("fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Lexend";
-      src: url("fonts/lexend-latin-400-normal.woff2") format("woff2");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Lexend";
-      src: url("fonts/lexend-latin-700-normal.woff2") format("woff2");
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    :root {
-      --bg: #f4f1ea;
-      --card-bg: #fffdf9;
-      --ink: #1f2421;
-      --muted-ink: #555555;
-      --accent: #9e3b24;
-      --border: #d8cfc0;
-      --card-font: "Georgia", "Times New Roman", serif;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -110,6 +60,7 @@
       flex-direction: column;
       align-items: center;
       gap: 14px;
+      position: relative;
     }
     .preview-meta-bar {
       font-size: 12px;
@@ -120,12 +71,24 @@
       border: 1px solid #d5cfc2;
       font-weight: 600;
     }
+    .preview-meta-bar.has-warning {
+      background: #fff4e5;
+      border-color: #e0a85c;
+      color: #7a3e00;
+    }
     .card-container {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 18px;
       width: 100%;
+    }
+    .measure-sandbox {
+      position: absolute;
+      left: -99999px;
+      top: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .card {
@@ -139,70 +102,10 @@
       flex-direction: column;
     }
 
-    /* Color Themes */
-    .card.theme-classic {
-      --card-bg: #fffdf9;
-      --ink: #1f2421;
-      --muted-ink: #555555;
-      --accent: #9e3b24;
-      --border: #d8cfc0;
-    }
-    .card.theme-editorial {
-      --card-bg: #ffffff;
-      --ink: #1f2421;
-      --muted-ink: #4e5959;
-      --accent: #1d4e4e;
-      --border: #cfd8d8;
-    }
-    .card.theme-soft-oat {
-      --card-bg: #f8f1e3;
-      --ink: #1c1e1c;
-      --muted-ink: #4d4a42;
-      --accent: #24527a;
-      --border: #dcd2be;
-    }
-    .card.theme-sage {
-      --card-bg: #f4f7f4;
-      --ink: #1d2822;
-      --muted-ink: #495950;
-      --accent: #2d6a4f;
-      --border: #c9d8cd;
-    }
-    .card.theme-terracotta {
-      --card-bg: #fbf5ee;
-      --ink: #2b1e1a;
-      --muted-ink: #5e4c45;
-      --accent: #a44227;
-      --border: #e0cbb9;
-    }
-    .card.theme-midnight {
-      --card-bg: #1b2024;
-      --ink: #eceff1;
-      --muted-ink: #b0bec5;
-      --accent: #e08e6d;
-      --border: #323b42;
-    }
-    .card.theme-mono {
-      --card-bg: #ffffff;
-      --ink: #000000;
-      --muted-ink: #222222;
-      --accent: #000000;
-      --border: #bbbbbb;
-    }
-
-    /* Font Families */
-    .card.font-serif { --card-font: "Georgia", "Times New Roman", serif; }
-    .card.font-sans { --card-font: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
-    .card.font-slab { --card-font: "Charter", "Cambria", Georgia, serif; }
-    .card.font-opendyslexic { --card-font: "OpenDyslexic", Verdana, sans-serif; }
-    .card.font-atkinson { --card-font: "Atkinson Hyperlegible", Verdana, sans-serif; }
-    .card.font-lexend { --card-font: "Lexend", "Segoe UI", sans-serif; }
-    .card.font-verdana { --card-font: Verdana, "Comic Sans MS", sans-serif; }
-
     /* Format Dimensions */
     .size-letter {
       width: 8.5in;
-      min-height: 10.6in;
+      min-height: 11in;
       padding: 0.25in 0.3in;
       --base-fs: 16px;
       --item-gap: 5px;
@@ -228,6 +131,16 @@
       --line-h: 1.26;
       font-size: var(--base-fs);
       overflow: hidden;
+    }
+    .size-4x6.allow-overflow {
+      height: auto;
+      min-height: 4in;
+      overflow: visible;
+    }
+    .size-3x5.allow-overflow {
+      height: auto;
+      min-height: 3in;
+      overflow: visible;
     }
     .size-phone {
       width: 390px;
@@ -278,16 +191,16 @@
 
     .card-body {
       display: grid;
-      grid-template-columns: 33% 67%;
+      grid-template-columns: minmax(0, 33fr) minmax(0, 67fr);
       gap: 16px;
       flex: 1;
     }
     .size-4x6 .card-body {
-      grid-template-columns: 36% 64%;
+      grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
       gap: 12px;
     }
     .size-3x5 .card-body {
-      grid-template-columns: 38% 62%;
+      grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
       gap: 10px;
     }
     .size-phone .card-body,
@@ -347,9 +260,8 @@
     }
 
     @media print {
-      @page { margin: 0.2in; }
       body { background: #fff; height: auto; display: block; }
-      .sidebar, .preview-meta-bar { display: none !important; }
+      .sidebar, .preview-meta-bar, .measure-sandbox { display: none !important; }
       .stage { padding: 0; display: block; overflow: visible; }
       .card-container { display: block; gap: 0; }
       .card {
@@ -361,43 +273,46 @@
       }
       .card.size-letter {
         width: 100% !important;
-        min-height: auto !important;
+        min-height: 0 !important;
         height: auto !important;
-        border: none;
-        padding: 0.05in 0.1in !important;
+        border: none !important;
+        padding: 0 !important;
       }
       .card.size-4x6 {
         width: 6in !important;
         height: 4in !important;
-        padding: 0.16in 0.2in !important;
+        padding: 0.18in 0.22in !important;
+        border: none;
         break-after: page;
         page-break-after: always;
       }
       .card.size-3x5 {
         width: 5in !important;
         height: 3in !important;
-        padding: 0.12in 0.16in !important;
+        padding: 0.14in 0.18in !important;
+        border: none;
         break-after: page;
         page-break-after: always;
+      }
+      .card.size-4x6.allow-overflow,
+      .card.size-3x5.allow-overflow {
+        height: auto !important;
+        overflow: visible !important;
       }
       .card:last-child {
         break-after: auto;
         page-break-after: auto;
       }
-      .card.theme-midnight {
-        --card-bg: #ffffff;
-        --ink: #000000;
-        --muted-ink: #333333;
-        --accent: #000000;
-        --border: #bbbbbb;
-      }
       .card.size-phone {
         width: 100% !important;
-        min-height: auto !important;
+        min-height: 0 !important;
         border: none;
         border-radius: 0 !important;
       }
     }
+  </style>
+  <style id="dynamicPageStyle">
+    @media print { @page { size: letter portrait; margin: 0.25in 0.3in; } }
   </style>
 </head>
 <body>
@@ -405,7 +320,7 @@
     <h2>JustGiveMeTheRecipe</h2>
     <div class="row">
       <div>
-        <label>Format / Size</label>
+        <label for="formatSelect">Format / Size</label>
         <select id="formatSelect">
           <option value="size-letter">US Letter (1-Page Print)</option>
           <option value="size-4x6">4x6 Index Card (6"x4")</option>
@@ -414,7 +329,7 @@
         </select>
       </div>
       <div>
-        <label>Color Theme</label>
+        <label for="themeSelect">Color Theme</label>
         <select id="themeSelect">
           <option value="theme-classic">Classic Cream</option>
           <option value="theme-editorial">Editorial Clean</option>
@@ -428,7 +343,7 @@
     </div>
     <div class="row" style="align-items: flex-end;">
       <div style="flex: 2;">
-        <label>Font Family</label>
+        <label for="fontSelect">Font Family</label>
         <select id="fontSelect">
           <optgroup label="Standard Fonts">
             <option value="font-serif">Classic Serif (Georgia)</option>
@@ -449,44 +364,45 @@
     </div>
 
     <div>
-      <label>Paste Raw / PDF Text</label>
+      <label for="rawPaste">Paste Raw / PDF Text</label>
       <textarea id="rawPaste" rows="2" placeholder="Paste recipe text or copied PDF text here..."></textarea>
       <div class="btn-bar">
-        <button class="btn-secondary" id="parseBtn" style="padding:5px;">Auto-Split Pasted Text</button>
-        <button class="btn-test" id="sampleBtn" style="padding:5px;">Load Sample Tortilla</button>
+        <button class="btn-secondary" id="parseBtn" type="button" style="padding:5px;">Auto-Split Pasted Text</button>
+        <button class="btn-test" id="sampleBtn" type="button" style="padding:5px;">Load Sample Tortilla</button>
       </div>
     </div>
 
     <div>
-      <label>Recipe Title</label>
+      <label for="inTitle">Recipe Title</label>
       <input id="inTitle" type="text" />
     </div>
     <div class="row">
-      <div><label>Prep / Cook / Total</label><input id="inTimes" type="text" /></div>
-      <div><label>Yield / Servings</label><input id="inYield" type="text" /></div>
+      <div><label for="inTimes">Prep / Cook / Total</label><input id="inTimes" type="text" /></div>
+      <div><label for="inYield">Yield / Servings</label><input id="inYield" type="text" /></div>
     </div>
     <div>
-      <label>Ingredients (one per line)</label>
+      <label for="inIngredients">Ingredients (one per line)</label>
       <textarea id="inIngredients" rows="5"></textarea>
     </div>
     <div>
-      <label>Instructions (one step per line)</label>
+      <label for="inSteps">Instructions (one step per line)</label>
       <textarea id="inSteps" rows="7"></textarea>
     </div>
     <div>
-      <label>Notes / Nutrition</label>
+      <label for="inNotes">Notes / Nutrition</label>
       <input id="inNotes" type="text" />
     </div>
 
     <div class="btn-bar">
-      <button class="btn-primary" id="printBtn">Print / Save PDF</button>
-      <button class="btn-secondary" id="fitBtn">Refit Layout</button>
+      <button class="btn-primary" id="printBtn" type="button">Print / Save PDF</button>
+      <button class="btn-secondary" id="fitBtn" type="button">Refit Layout</button>
     </div>
   </div>
 
   <div class="stage">
     <div class="preview-meta-bar" id="sizeReadout">Format: US Letter (8.5" x 11")</div>
     <div id="cardContainer" class="card-container"></div>
+    <div id="measureSandbox" class="measure-sandbox" aria-hidden="true"></div>
   </div>
 
   <script src="workspace.js"></script>

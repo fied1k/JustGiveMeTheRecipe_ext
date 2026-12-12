@@ -2,6 +2,28 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.1.1-beta.1] - 2026-12-12
+
+### Added
+- Added extension and page icons (`icons/icon16.png`, `icon32.png`, `icon48.png`, `icon128.png`) and wired them into `manifest.json`, `workspace.html`, and `mock-themes.html`.
+- Extracted shared `@font-face`, color theme, and font-family rules into `themes.css` used by both `workspace.html` and `mock-themes.html`.
+- Added Microdata (`schema.org/Recipe`) extraction fallback and deeper JSON-LD graph/entity traversal (`mainEntity`, `mainEntityOfPage`, `hasPart`, prefixed `@type`) in `background.js`.
+- Added dynamic `@page` print sizing for US Letter (`letter portrait`), 4x6 (`6in 4in`), and 3x5 (`5in 3in`) formats.
+- Added PDF tab detection with an inline copy-and-paste workflow prompt.
+
+### Fixed
+- Fixed downloaded webfont race condition (`OpenDyslexic`, `Atkinson Hyperlegible`, `Lexend`) where cards were fitted before font metrics loaded, causing clipped text overflow.
+- Fixed paginated index cards rendering empty `Instructions` headings and wasting right-column space when ingredients spilled across cards.
+- Fixed oversized single items clipping on paginated index cards by shrinking per-card typography down to `7.5px` and expanding card height if still needed.
+- Fixed raw ISO 8601 duration strings (e.g., `PT1H30M` → `1 hr 30 min`) and undecoded HTML entities (`&amp;`, `&#39;`, `&frac12;`, etc.).
+- Fixed stale `pendingRecipe` reloading on non-recipe tabs by using per-extraction storage keys (`?rid=...`) and clearing legacy `pendingRecipe`.
+- Fixed `Auto-Split Pasted Text` prematurely switching long ingredient lines into instructions and added `Notes` / `Tips` / `Nutrition` / time / yield parsing.
+- Associated all 10 form `<label for="...">` elements in `workspace.html` and aligned screen vs. print padding for US Letter 1-page fitting.
+
+### Changed
+- Optimized layout fitting with 120ms input debouncing, binary font-size search, and an off-screen measurement container.
+- Updated `manifest.json` to 3-part semver (`1.1.1`) with `"version_name": "1.1.1-beta.1"`, removed duplicate root `.pem`/`.crx` and scratch `npminit.ps1`, expanded `.gitignore`, and removed obsolete off-store `.crx` install instructions from `README.md`.
+
 ## [1.1] - 2026-11-29
 
 ### Added

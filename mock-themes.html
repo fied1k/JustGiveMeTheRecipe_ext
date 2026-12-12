@@ -3,50 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <title>JustGiveMeTheRecipe — Theme &amp; Font Mock Gallery</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon32.png" />
+  <link rel="stylesheet" href="themes.css" />
   <style>
-    @font-face {
-      font-family: "OpenDyslexic";
-      src: url("fonts/opendyslexic-latin-400-normal.woff2") format("woff2");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "OpenDyslexic";
-      src: url("fonts/opendyslexic-latin-700-normal.woff2") format("woff2");
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Atkinson Hyperlegible";
-      src: url("fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Atkinson Hyperlegible";
-      src: url("fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Lexend";
-      src: url("fonts/lexend-latin-400-normal.woff2") format("woff2");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Lexend";
-      src: url("fonts/lexend-latin-700-normal.woff2") format("woff2");
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-
     * { box-sizing: border-box; }
 
     body {
@@ -159,66 +118,6 @@
       color: #1d4e4e;
     }
 
-    /* Color Themes */
-    .theme-classic {
-      --card-bg: #fffdf9;
-      --ink: #1f2421;
-      --muted-ink: #555555;
-      --accent: #9e3b24;
-      --border: #d8cfc0;
-    }
-    .theme-editorial {
-      --card-bg: #ffffff;
-      --ink: #1f2421;
-      --muted-ink: #4e5959;
-      --accent: #1d4e4e;
-      --border: #cfd8d8;
-    }
-    .theme-soft-oat {
-      --card-bg: #f8f1e3;
-      --ink: #1c1e1c;
-      --muted-ink: #4d4a42;
-      --accent: #24527a;
-      --border: #dcd2be;
-    }
-    .theme-sage {
-      --card-bg: #f4f7f4;
-      --ink: #1d2822;
-      --muted-ink: #495950;
-      --accent: #2d6a4f;
-      --border: #c9d8cd;
-    }
-    .theme-terracotta {
-      --card-bg: #fbf5ee;
-      --ink: #2b1e1a;
-      --muted-ink: #5e4c45;
-      --accent: #a44227;
-      --border: #e0cbb9;
-    }
-    .theme-midnight {
-      --card-bg: #1b2024;
-      --ink: #eceff1;
-      --muted-ink: #b0bec5;
-      --accent: #e08e6d;
-      --border: #323b42;
-    }
-    .theme-mono {
-      --card-bg: #ffffff;
-      --ink: #000000;
-      --muted-ink: #222222;
-      --accent: #000000;
-      --border: #bbbbbb;
-    }
-
-    /* Font Families */
-    .font-serif { --card-font: "Georgia", "Times New Roman", serif; }
-    .font-sans { --card-font: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
-    .font-slab { --card-font: "Charter", "Cambria", Georgia, serif; }
-    .font-opendyslexic { --card-font: "OpenDyslexic", Verdana, sans-serif; }
-    .font-atkinson { --card-font: "Atkinson Hyperlegible", Verdana, sans-serif; }
-    .font-lexend { --card-font: "Lexend", "Segoe UI", sans-serif; }
-    .font-verdana { --card-font: Verdana, "Comic Sans MS", sans-serif; }
-
     /* Card Base */
     .card {
       background: var(--card-bg);
@@ -248,7 +147,7 @@
     }
     .size-letter {
       width: 8.5in;
-      padding: 0.28in 0.34in;
+      padding: 0.25in 0.3in;
       --base-fs: 15px;
       --item-gap: 5px;
       --line-h: var(--line-h-boost, 1.44);
@@ -294,7 +193,7 @@
 
     .card-body {
       display: grid;
-      grid-template-columns: 36% 64%;
+      grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
       gap: 14px;
       flex: 1;
     }
@@ -389,7 +288,7 @@
       </select>
     </div>
 
-    <label class="checkbox-group">
+    <label class="checkbox-group" for="boostToggle">
       <input type="checkbox" id="boostToggle" />
       <span>Dyslexia Spacing Boost</span>
     </label>
