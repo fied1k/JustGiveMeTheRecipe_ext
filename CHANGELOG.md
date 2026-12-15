@@ -2,6 +2,11 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.2.5] - 2026-12-15
+
+### Changed
+- Updated workspace branding from `The Recipe Book` / `JustGiveMeTheRecipe · Beta notebook` to `JGMTR!` in `workspace.html`.
+
 ## [1.2.4] - 2026-12-15
 
 ### Changed
