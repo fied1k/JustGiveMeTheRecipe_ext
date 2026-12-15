@@ -12,7 +12,7 @@ JustGiveMeTheRecipe does **not** collect, transmit, or store on external servers
 - Analytics, telemetry, or crash reports
 
 ## 2. How Permissions Are Used Locally
-- **`activeTab` & `scripting`:** Used only when you explicitly click the **"Card This Recipe"** toolbar icon. The Extension reads recipe content (such as JSON-LD, Microdata, or visible page text) from the currently active tab to display it in your local `workspace.html` view.
+- **`activeTab` & `scripting`:** Used only when you explicitly click the **JustGiveMeTheRecipe** toolbar icon. The Extension reads recipe content (such as JSON-LD, Microdata, or visible page text) from the currently active tab to display it in your local `workspace.html` view.
 - **`storage`:** Used via `chrome.storage.local` (with `localStorage` fallback) to pass the extracted recipe to the workspace, remember your preferred theme and font, restore your last edited recipe, and save recipes in your local **Virtual Recipe Box**. All stored data remains on your device and can be cleared at any time by removing recipes in the workspace or uninstalling the Extension.
 
 ## 3. Third-Party Services & Remote Code

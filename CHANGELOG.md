@@ -2,6 +2,11 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.2.4] - 2026-12-15
+
+### Changed
+- Replaced remaining `"Card This Recipe"` references with `JustGiveMeTheRecipe` in `manifest.json`, `PRIVACY.md`, and `README.md`.
+
 ## [1.2.3] - 2026-12-15
 
 ### Added
