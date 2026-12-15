@@ -12,6 +12,7 @@ function saveExtractedRecipe(data) {
   }).then(function () {
     var payload = {};
     payload[rid] = data;
+    payload.lastRecipeId = rid;
     return chrome.storage.local.set(payload);
   }).then(function () {
     return rid;
@@ -91,6 +92,40 @@ function grabRecipe() {
     return decodeEntities(stripped).replace(/\s+/g, " ").trim();
   }
 
+  function escapeControlCharsInStrings(raw) {
+    var output = "";
+    var inString = false;
+    var escaped = false;
+    var controlEscapes = {
+      "\b": "\\b",
+      "\f": "\\f",
+      "\n": "\\n",
+      "\r": "\\r",
+      "\t": "\\t"
+    };
+
+    for (var i = 0; i < raw.length; i++) {
+      var character = raw.charAt(i);
+      if (inString && escaped) {
+        output += character;
+        escaped = false;
+      } else if (inString && character === "\\") {
+        output += character;
+        escaped = true;
+      } else if (character === '"') {
+        output += character;
+        inString = !inString;
+      } else if (inString && character.charCodeAt(0) < 0x20) {
+        output += controlEscapes[character] ||
+          "\\u" + character.charCodeAt(0).toString(16).padStart(4, "0");
+      } else {
+        output += character;
+      }
+    }
+
+    return output;
+  }
+
   function isRecipeType(t) {
     if (!t) return false;
     if (Array.isArray(t)) {
@@ -144,7 +179,7 @@ function grabRecipe() {
       var raw = (scripts[i].textContent || "").trim();
       if (!raw) continue;
       try {
-        var parsed = JSON.parse(raw);
+        var parsed = JSON.parse(escapeControlCharsInStrings(raw));
         var found = walk(parsed, 0);
         if (found) return found;
       } catch (e) {}

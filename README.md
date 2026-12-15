@@ -1,18 +1,22 @@
 # JustGiveMeTheRecipe
 
-**Version:** 1.1.1-beta.1
+**Version:** 1.2.2
 
 A Chrome Manifest V3 extension for **Chrome Browser on Windows and Mac** that turns any recipe webpage or pasted recipe text into a clean, printable recipe card or mobile-friendly cook view.
 
 ## Features
 
 - **Multiple Card Formats**:
-  - **US Letter** (`8.5" x 11"`)
-  - **4x6 Index Card** (`6" x 4"`)
-  - **3x5 Index Card** (`5" x 3"`)
   - **Phone Cook View** (`390px` single-column layout)
+  - **4x6 Index Card** (`6" x 4"`)
+  - **5x7 Card** (`5" x 7"`)
+  - **8x11 Page / US Letter** (`8.5" x 11"`)
+- **Ingredient Unit Conversions**: Switch ingredients between **As Written**, **Weight (g)**, and **Volume (US)** using ingredient-specific density estimates.
 - **Color Themes & Dyslexia-Friendly Fonts**: Choose from 7 color themes (`Classic Cream`, `Editorial Clean`, `Soft Oat (Low-Glare)`, `Botanical Sage`, `Heirloom Terracotta`, `Midnight Kitchen`, `Ink-Saver Mono`) and 7 fonts, including bundled offline dyslexia-friendly fonts (**OpenDyslexic**, **Atkinson Hyperlegible**, **Lexend**, and **Verdana**) alongside standard serif/sans/slab options.
 - **Saved Default Theme & Font**: Click **Set Default** to save your preferred color theme and font across sessions.
+- **Virtual Recipe Box**: Save recipes in browser storage with the yellow star, then reopen them from the recipe list.
+- **Resume Where You Left Off**: The workspace opens the last recipe you edited, or loads the sample tortilla recipe if no recipe has been used yet.
+- **Phone-First Reading**: Phone Cook View is the default format when the workspace opens.
 - **Interactive Editor**: Edit title, times, yield, ingredients, instructions, and notes directly in the workspace sidebar with live preview.
 
 ## Project Structure
@@ -22,10 +26,11 @@ A Chrome Manifest V3 extension for **Chrome Browser on Windows and Mac** that tu
 - `themes.css` — Shared `@font-face` declarations, color themes, and font family definitions
 - `workspace.html` — Studio UI, print/card layout styles, and preview stage
 - `workspace.js` — Recipe parsing, card rendering, typography scaling, and format/theme/font controls
+- `unit-conversions.js` — Ingredient measurement parsing and volume/weight conversion helpers
 - `icons/` — Extension toolbar and page icons (`16`, `32`, `48`, `128` px)
 - `fonts/` — Bundled `.woff2` files for OpenDyslexic, Atkinson Hyperlegible, and Lexend
-- `mock-themes.html` — Standalone interactive gallery for comparing all themes and fonts
-- `.gitignore` — Excludes signing keys, archives, and local IDE/agent directories
+- `tests/` — Unit tests for JSON-LD extraction and ingredient unit conversions
+- `.gitignore` — Excludes signing keys, archives, dependencies, and local scratch directories
 
 ## Installation
 

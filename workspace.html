@@ -2,111 +2,269 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>JustGiveMeTheRecipe</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon32.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JustGiveMeTheRecipe Beta · Notebook</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png" />
   <link rel="stylesheet" href="themes.css" />
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #e9e4d9;
-      color: var(--ink);
       display: flex;
       height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      color: #29312a;
+      background: #e5dbc6;
+      font-family: "Segoe UI", sans-serif;
     }
     .sidebar {
-      width: 390px;
-      background: #ffffff;
-      border-right: 1px solid #ccc;
+      z-index: 2;
+      display: flex;
+      flex: 0 0 300px;
+      flex-direction: column;
+      gap: 12px;
+      width: 300px;
       padding: 16px;
       overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      color: #f7f0dd;
+      background: #65533b;
+      border-right: 1px solid #55432e;
     }
-    .sidebar h2 { margin: 0 0 4px; font-size: 18px; color: var(--accent); }
-    label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #555; display: block; margin-bottom: 3px; }
-    input, textarea, select {
+    .brand {
+      margin: 0;
+      color: #fff6df;
+      font: 700 20px Georgia, serif;
+      letter-spacing: .01em;
+    }
+    .brand-caption { margin: -7px 0 0; color: #dacba9; font-size: 11px; }
+    .action-stack { display: grid; gap: 7px; }
+    .unit-view-label { margin: 3px 2px -3px; color: #f0dfb8; font-size: 10px; font-weight: 700; }
+    .side-action {
       width: 100%;
-      padding: 7px 9px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      font-size: 13px;
-      font-family: inherit;
-    }
-    textarea { resize: vertical; line-height: 1.4; }
-    .row { display: flex; gap: 8px; }
-    .row > div { flex: 1; }
-    .btn-bar { display: flex; gap: 8px; margin-top: 4px; }
-    button {
-      flex: 1;
-      padding: 9px;
-      border: none;
-      border-radius: 6px;
-      font-weight: 600;
+      min-height: 40px;
+      padding: 8px 11px;
+      border: 1px solid #d1bd90;
+      border-radius: 8px;
+      color: #342c20;
+      background: linear-gradient(110deg, #f8f0da, #ede0c1);
+      font: 700 13px "Segoe UI", sans-serif;
+      text-align: left;
       cursor: pointer;
-      font-size: 13px;
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-secondary { background: #ece8df; color: #222; }
-    .btn-test { background: #eef4f8; color: #1d4e4e; border: 1px solid #b8ced4; }
-
+    #saveRecipeBtn { background: linear-gradient(110deg, #e9d8b2, #dfc99b); }
+    #customizeBtn { background: linear-gradient(110deg, #e1cda4, #d5bd8d); }
+    #printBtn { background: linear-gradient(110deg, #d9c49a, #cdb781); }
+    #shareBtn { background: linear-gradient(110deg, #d1bb8f, #c3ad80); }
+    #unitCycleBtn { background: linear-gradient(110deg, #c9b384, #bda578); }
+    .side-action:hover { filter: brightness(.97); }
+    .side-action:focus-visible, .customize-panel button:focus-visible, .customize-panel select:focus-visible,
+    .sidebar button:focus-visible, .sidebar select:focus-visible, .sidebar input:focus-visible,
+    .sidebar textarea:focus-visible, .sidebar summary:focus-visible {
+      outline: 2px solid #f7e6ac;
+      outline-offset: 2px;
+    }
+    .customize-panel {
+      display: none;
+      gap: 9px;
+      padding: 12px;
+      border: 1px solid #bca77e;
+      border-radius: 8px;
+      color: #332d23;
+      background: #fbf6e8;
+      box-shadow: 0 8px 18px #241b112e;
+    }
+    .customize-panel.is-open { display: grid; }
+    .customize-panel label, .edit-panel label {
+      display: block;
+      margin: 0 0 4px;
+      color: #61563f;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .customize-panel select, .edit-panel input, .edit-panel textarea, .edit-panel select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #d1c5ae;
+      border-radius: 5px;
+      background: #fff;
+      color: #302d26;
+      font: 13px "Segoe UI", sans-serif;
+    }
+    .customize-panel button, .edit-panel button {
+      padding: 8px;
+      border: 1px solid #b8a47b;
+      border-radius: 5px;
+      background: #e9ddc3;
+      color: #342c20;
+      font: 700 12px "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+    .recipe-box {
+      display: grid;
+      gap: 6px;
+    }
+    .recipe-box-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .recipe-box-actions button {
+      padding: 6px;
+      border: 1px solid #bca77e;
+      border-radius: 5px;
+      color: #392f21;
+      background: #f0e5ce;
+      font: 700 11px "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+    .recipe-box-actions button:disabled { opacity: .5; cursor: not-allowed; }
+    #savedRecipeSelect {
+      width: 100%;
+      min-width: 0;
+      padding: 6px;
+      border: 1px solid #bca77e;
+      border-radius: 5px;
+      color: #392f21;
+      background: #fbf6e8;
+      font: 11px "Segoe UI", sans-serif;
+    }
+    .recipe-box-status { min-height: 14px; color: #f0dfb8; font-size: 10px; }
+    .recipe-box-status.has-error { color: #ffd2c9; }
+    .edit-panel {
+      padding: 9px;
+      border: 1px solid #8a7554;
+      border-radius: 7px;
+      background: #5b4b36;
+    }
+    .edit-panel summary {
+      color: #fff5dc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .edit-fields { display: grid; gap: 9px; margin-top: 10px; }
+    .edit-fields .row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .edit-fields textarea { resize: vertical; line-height: 1.4; }
+    .edit-fields .btn-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .edit-fields .btn-bar button { padding: 6px 4px; font-size: 10px; }
+    .conversion-tool {
+      padding: 9px;
+      border: 1px solid #8a7554;
+      border-radius: 7px;
+      color: #fff5dc;
+      background: #5b4b36;
+    }
+    .conversion-tool summary { font-size: 12px; font-weight: 700; cursor: pointer; }
+    .converter-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; }
+    .converter-fields .full { grid-column: 1 / -1; }
+    .converter-fields label { display: block; margin-bottom: 4px; color: #f0dfb8; font-size: 9px; font-weight: 700; }
+    .converter-fields select, .converter-fields input {
+      width: 100%;
+      min-width: 0;
+      padding: 6px;
+      border: 1px solid #d1c5ae;
+      border-radius: 5px;
+      color: #302d26;
+      background: #fff;
+      font: 11px "Segoe UI", sans-serif;
+    }
+    .converter-fields button {
+      width: 100%;
+      padding: 7px;
+      border: 1px solid #b8a47b;
+      border-radius: 5px;
+      color: #342c20;
+      background: #e9ddc3;
+      font: 700 11px "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+    .conversion-result { min-height: 16px; color: #fff1c8; font-size: 11px; font-weight: 700; }
+    .conversion-disclaimer { margin: 0; color: #e2d4b8; font-size: 9px; line-height: 1.4; }
+    .conversion-disclaimer a { color: #fff0c1; }
+    #formatSelect { display: none; }
+    .app-link {
+      flex: 0 0 auto;
+      min-height: 48px;
+      margin-top: auto;
+      padding: 8px 10px;
+      border: 1px solid #382d23;
+      border-radius: 8px;
+      color: #fff8ed;
+      background: linear-gradient(110deg, #a05235, #7d3c29);
+      font: 700 12px/1.3 "Segoe UI", sans-serif;
+      text-align: center;
+      cursor: not-allowed;
+    }
+    .app-link span { display: block; color: #f0d7c6; font-size: 10px; font-weight: 500; }
     .stage {
-      flex: 1;
-      overflow: auto;
-      padding: 24px;
+      position: relative;
       display: flex;
+      flex: 1;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      position: relative;
+      gap: 9px;
+      min-width: 0;
+      padding: 15px 20px 20px;
+      overflow: auto;
+      background:
+        radial-gradient(ellipse at 12% 9%, #ffffff60, transparent 30%),
+        #e5dbc6;
     }
-    .preview-meta-bar {
-      font-size: 12px;
-      color: #444;
-      background: rgba(255, 255, 255, 0.85);
-      padding: 5px 14px;
-      border-radius: 999px;
-      border: 1px solid #d5cfc2;
-      font-weight: 600;
+    .preview-toolbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      width: min(100%, 840px);
     }
-    .preview-meta-bar.has-warning {
-      background: #fff4e5;
-      border-color: #e0a85c;
-      color: #7a3e00;
+    .unit-conversion-note { padding: 0 3px; color: #e2d4b8; font-size: 10px; line-height: 1.35; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+      border: 0;
+    }
+    .save-recipe-preview {
+      width: 38px;
+      height: 34px;
+      border: 1px solid #c5aa6e;
+      border-radius: 7px;
+      color: #9e781a;
+      background: #fff4d0;
+      font-size: 21px;
+      cursor: pointer;
     }
     .card-container {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       width: 100%;
     }
     .measure-sandbox {
       position: absolute;
-      left: -99999px;
       top: 0;
+      left: -99999px;
       visibility: hidden;
       pointer-events: none;
     }
-
     .card {
-      background: var(--card-bg);
-      color: var(--ink);
-      font-family: var(--card-font);
-      border: 1.5px solid var(--border);
-      box-shadow: 0 10px 28px rgba(0,0,0,0.12);
-      flex-shrink: 0;
       display: flex;
+      flex-shrink: 0;
       flex-direction: column;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      background-color: var(--card-bg);
+      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(117, 83, 52, .11) 28px);
+      box-shadow: 0 8px 24px #44342024;
+      font-family: var(--card-font);
     }
-
-    /* Format Dimensions */
     .size-letter {
       width: 8.5in;
       min-height: 11in;
-      padding: 0.25in 0.3in;
+      padding: .3in;
       --base-fs: 16px;
       --item-gap: 5px;
       --line-h: 1.42;
@@ -115,296 +273,293 @@
     .size-4x6 {
       width: 6in;
       height: 4in;
-      padding: 0.18in 0.22in;
+      padding: .18in .22in;
       --base-fs: 10.5px;
       --item-gap: 2.5px;
       --line-h: 1.3;
       font-size: var(--base-fs);
       overflow: hidden;
     }
+    .size-5x7 {
+      width: 5in;
+      height: 7in;
+      padding: .25in;
+      --base-fs: 15px;
+      --item-gap: 4px;
+      --line-h: 1.4;
+      font-size: var(--base-fs);
+      overflow: hidden;
+    }
     .size-3x5 {
       width: 5in;
       height: 3in;
-      padding: 0.14in 0.18in;
+      padding: .14in .18in;
       --base-fs: 9.5px;
       --item-gap: 2px;
       --line-h: 1.26;
       font-size: var(--base-fs);
       overflow: hidden;
     }
-    .size-4x6.allow-overflow {
+    .size-4x6.allow-overflow, .size-3x5.allow-overflow, .size-5x7.allow-overflow {
       height: auto;
       min-height: 4in;
       overflow: visible;
     }
-    .size-3x5.allow-overflow {
-      height: auto;
-      min-height: 3in;
-      overflow: visible;
-    }
+    .size-5x7.allow-overflow { min-height: 7in; }
     .size-phone {
-      width: 390px;
-      min-height: 680px;
-      border-radius: 18px;
-      padding: 20px;
-      --base-fs: 16px;
-      --item-gap: 6px;
-      --line-h: 1.5;
+      width: min(100%, 840px);
+      min-height: calc(100vh - 94px);
+      padding: 30px 36px;
+      border-radius: 8px;
+      --base-fs: 20px;
+      --item-gap: 7px;
+      --line-h: 1.55;
       font-size: var(--base-fs);
     }
-
     .card-header {
-      border-bottom: 1.5px solid var(--accent);
-      padding-bottom: 5px;
-      margin-bottom: 8px;
       display: flex;
-      justify-content: space-between;
       align-items: flex-start;
+      justify-content: space-between;
       gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 7px;
+      border-bottom: 1.5px solid var(--accent);
     }
-    .size-3x5 .card-header, .size-4x6 .card-header {
-      padding-bottom: 3px;
-      margin-bottom: 5px;
-    }
+    .size-3x5 .card-header, .size-4x6 .card-header, .size-5x7 .card-header { margin-bottom: 6px; }
     .card-title-wrap { flex: 1; min-width: 0; }
-    .card-title {
-      margin: 0;
-      font-size: 1.42em;
-      color: var(--accent);
-      line-height: 1.12;
-    }
-    .card-meta {
-      font-size: 0.84em;
-      color: var(--muted-ink);
-      margin-top: 3px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .card-page-badge {
-      font-size: 0.78em;
-      font-weight: 700;
-      color: var(--accent);
-      white-space: nowrap;
-      padding-top: 2px;
-    }
-
-    .card-body {
-      display: grid;
-      grid-template-columns: minmax(0, 33fr) minmax(0, 67fr);
-      gap: 16px;
-      flex: 1;
-    }
-    .size-4x6 .card-body {
-      grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
-      gap: 12px;
-    }
-    .size-3x5 .card-body {
-      grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
-      gap: 10px;
-    }
-    .size-phone .card-body,
-    .card-body.single-col {
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
+    .card-title { margin: 0; color: var(--accent); font-size: 1.42em; line-height: 1.12; }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; color: var(--muted-ink); font-size: .84em; }
+    .card-page-badge { padding-top: 2px; color: var(--accent); font-size: .78em; font-weight: 700; white-space: nowrap; }
+    .card-body { display: grid; flex: 1; grid-template-columns: minmax(0, 33fr) minmax(0, 67fr); gap: 16px; }
+    .size-4x6 .card-body { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); gap: 12px; }
+    .size-3x5 .card-body { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); gap: 10px; }
+    .size-5x7 .card-body, .size-phone .card-body, .card-body.single-col { grid-template-columns: 1fr; gap: 10px; }
     .section-label {
-      font-size: 0.85em;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
+      margin: 0 0 6px;
+      padding-bottom: 3px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 2px;
-      margin: 0 0 5px;
-    }
-    .size-3x5 .section-label, .size-4x6 .section-label {
-      margin: 0 0 3px;
-      padding-bottom: 1px;
-    }
-
-    ul.ing-list {
-      margin: 0;
-      padding-left: 15px;
-      font-size: 0.96em;
-      line-height: var(--line-h);
-    }
-    ul.ing-list li { margin-bottom: var(--item-gap); }
-
-    ol.step-list {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 0.96em;
-      line-height: var(--line-h);
-    }
-    ol.step-list li { margin-bottom: var(--item-gap); }
-    .step-subhead {
-      list-style: none;
-      margin-left: -18px;
-      font-weight: 700;
       color: var(--accent);
-      margin-top: 4px;
+      font-size: .85em;
+      letter-spacing: .05em;
+      text-transform: uppercase;
     }
-    .card-footer {
-      margin-top: 8px;
-      padding-top: 5px;
-      border-top: 1px solid var(--border);
-      font-size: 0.82em;
-      color: var(--muted-ink);
-      line-height: 1.3;
-    }
-    .size-3x5 .card-footer, .size-4x6 .card-footer {
-      margin-top: 5px;
-      padding-top: 3px;
-      font-size: 0.8em;
-    }
-
+    .size-3x5 .section-label, .size-4x6 .section-label, .size-5x7 .section-label { margin-bottom: 4px; padding-bottom: 2px; }
+    ul.ing-list, ol.step-list { margin: 0; padding-left: 1.2em; font-size: .96em; line-height: var(--line-h); }
+    ul.ing-list li, ol.step-list li { margin-bottom: var(--item-gap); }
+    .step-subhead { margin-top: 4px; margin-left: -1.2em; color: var(--accent); font-weight: 700; list-style: none; }
+    .card-footer { margin-top: 10px; padding-top: 7px; border-top: 1px solid var(--border); color: var(--muted-ink); font-size: .82em; line-height: 1.4; }
     @media print {
-      body { background: #fff; height: auto; display: block; }
-      .sidebar, .preview-meta-bar, .measure-sandbox { display: none !important; }
-      .stage { padding: 0; display: block; overflow: visible; }
-      .card-container { display: block; gap: 0; }
-      .card {
-        box-shadow: none;
-        border: 0.5pt solid #ccc;
-        margin: 0;
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
-      .card.size-letter {
-        width: 100% !important;
-        min-height: 0 !important;
-        height: auto !important;
-        border: none !important;
-        padding: 0 !important;
-      }
-      .card.size-4x6 {
-        width: 6in !important;
-        height: 4in !important;
-        padding: 0.18in 0.22in !important;
-        border: none;
-        break-after: page;
-        page-break-after: always;
-      }
-      .card.size-3x5 {
-        width: 5in !important;
-        height: 3in !important;
-        padding: 0.14in 0.18in !important;
-        border: none;
-        break-after: page;
-        page-break-after: always;
-      }
-      .card.size-4x6.allow-overflow,
-      .card.size-3x5.allow-overflow {
-        height: auto !important;
-        overflow: visible !important;
-      }
-      .card:last-child {
-        break-after: auto;
-        page-break-after: auto;
-      }
-      .card.size-phone {
-        width: 100% !important;
-        min-height: 0 !important;
-        border: none;
-        border-radius: 0 !important;
-      }
+      body { display: block; height: auto; overflow: visible; background: #fff; }
+      .sidebar, .preview-toolbar, .measure-sandbox { display: none !important; }
+      .stage { display: block; padding: 0; overflow: visible; background: #fff; }
+      .card-container { display: block; }
+      .card { box-shadow: none; break-inside: avoid; page-break-inside: avoid; }
+      .card.size-letter { width: 100% !important; min-height: 0 !important; height: auto !important; padding: 0 !important; border: 0 !important; }
+      .card.size-4x6 { width: 6in !important; height: 4in !important; padding: .18in .22in !important; border: 0; break-after: page; page-break-after: always; }
+      .card.size-5x7 { width: 5in !important; height: 7in !important; padding: .25in !important; border: 0; break-after: page; page-break-after: always; }
+      .card.size-3x5 { width: 5in !important; height: 3in !important; padding: .14in .18in !important; border: 0; break-after: page; page-break-after: always; }
+      .card.size-4x6.allow-overflow, .card.size-3x5.allow-overflow, .card.size-5x7.allow-overflow { height: auto !important; overflow: visible !important; }
+      .card:last-child { break-after: auto; page-break-after: auto; }
+      .card.size-phone { width: 100% !important; min-height: 0 !important; border: 0; border-radius: 0; }
+    }
+    @media (max-width: 760px) {
+      body { height: auto; min-height: 100vh; overflow: auto; flex-direction: column; }
+      .sidebar { flex: 0 0 auto; width: 100%; max-height: 48vh; }
+      .stage { min-height: 55vh; padding: 12px; }
+      .size-phone { min-height: 70vh; padding: 20px; }
     }
   </style>
   <style id="dynamicPageStyle">
-    @media print { @page { size: letter portrait; margin: 0.25in 0.3in; } }
+    @media print { @page { size: auto; margin: .25in; } }
   </style>
 </head>
 <body>
-  <div class="sidebar">
-    <h2>JustGiveMeTheRecipe</h2>
-    <div class="row">
-      <div>
-        <label for="formatSelect">Format / Size</label>
-        <select id="formatSelect">
-          <option value="size-letter">US Letter (1-Page Print)</option>
-          <option value="size-4x6">4x6 Index Card (6"x4")</option>
-          <option value="size-3x5">3x5 Index Card (5"x3")</option>
-          <option value="size-phone">Phone Cook View</option>
+  <aside class="sidebar">
+    <h1 class="brand">The Recipe Book</h1>
+    <p class="brand-caption">JustGiveMeTheRecipe · Beta notebook</p>
+
+    <div class="action-stack">
+      <button class="side-action" id="formatCycleBtn" type="button" aria-label="Switch format; current format Phone Mode">Phone Mode&nbsp; ›</button>
+      <button class="side-action" id="saveRecipeBtn" type="button" title="Save in Virtual Recipe Box" aria-label="Save in Virtual Recipe Box">★ Save to Recipe Box</button>
+      <div class="recipe-box">
+        <select id="savedRecipeSelect" aria-label="Open a recipe from the recipe box">
+          <option value="">Open a saved recipe…</option>
         </select>
+        <div class="recipe-box-actions">
+          <button id="renameSavedRecipeBtn" type="button" disabled>Rename</button>
+          <button id="removeSavedRecipeBtn" type="button" disabled>Remove</button>
+        </div>
+        <div class="recipe-box-status" id="recipeBoxStatus" role="status" aria-live="polite"></div>
       </div>
-      <div>
-        <label for="themeSelect">Color Theme</label>
-        <select id="themeSelect">
-          <option value="theme-classic">Classic Cream</option>
-          <option value="theme-editorial">Editorial Clean</option>
-          <option value="theme-soft-oat">Soft Oat (Low-Glare)</option>
-          <option value="theme-sage">Botanical Sage</option>
-          <option value="theme-terracotta">Heirloom Terracotta</option>
-          <option value="theme-midnight">Midnight Kitchen (Dark)</option>
-          <option value="theme-mono">Ink-Saver Mono</option>
-        </select>
-      </div>
-    </div>
-    <div class="row" style="align-items: flex-end;">
-      <div style="flex: 2;">
-        <label for="fontSelect">Font Family</label>
-        <select id="fontSelect">
-          <optgroup label="Standard Fonts">
-            <option value="font-serif">Classic Serif (Georgia)</option>
-            <option value="font-sans">Editorial Sans (Segoe UI)</option>
-            <option value="font-slab">Modern Slab (Charter)</option>
-          </optgroup>
-          <optgroup label="Dyslexia-Friendly Fonts">
-            <option value="font-opendyslexic">OpenDyslexic</option>
-            <option value="font-atkinson">Atkinson Hyperlegible</option>
-            <option value="font-lexend">Lexend</option>
-            <option value="font-verdana">Verdana (System)</option>
-          </optgroup>
-        </select>
-      </div>
-      <div style="flex: 1;">
-        <button class="btn-secondary" id="saveDefaultBtn" type="button" style="width: 100%; padding: 7px 8px; font-size: 12px;" title="Save current color theme and font as your default">Set Default</button>
-      </div>
+      <button class="side-action" id="customizeBtn" type="button" aria-expanded="false">Customize</button>
+      <section class="customize-panel" id="customizePanel" aria-label="Customize recipe card">
+        <div>
+          <label for="fontSelect">Font</label>
+          <select id="fontSelect">
+            <optgroup label="Standard">
+              <option value="font-serif">Classic Serif</option>
+              <option value="font-sans">Editorial Sans</option>
+              <option value="font-slab">Modern Slab</option>
+            </optgroup>
+            <optgroup label="Reading-friendly">
+              <option value="font-opendyslexic">OpenDyslexic</option>
+              <option value="font-atkinson">Atkinson Hyperlegible</option>
+              <option value="font-lexend">Lexend</option>
+              <option value="font-verdana">Verdana</option>
+            </optgroup>
+          </select>
+        </div>
+        <div>
+          <label for="themeSelect">Color scheme</label>
+          <select id="themeSelect">
+            <option value="theme-classic">Classic Cream</option>
+            <option value="theme-editorial">Editorial Clean</option>
+            <option value="theme-soft-oat" selected>Soft Oat</option>
+            <option value="theme-sage">Botanical Sage</option>
+            <option value="theme-terracotta">Heirloom Terracotta</option>
+            <option value="theme-midnight">Midnight Kitchen</option>
+            <option value="theme-mono">Ink-Saver Mono</option>
+          </select>
+        </div>
+        <div>
+          <label for="measurementModeSelect">Default measures</label>
+          <select id="measurementModeSelect">
+            <option value="original" selected>As Written</option>
+            <option value="weight">Weight (g)</option>
+            <option value="volume">Volume (US)</option>
+          </select>
+        </div>
+        <button id="saveDefaultBtn" type="button">Make default</button>
+      </section>
+      <button class="side-action" id="printBtn" type="button">Print</button>
+      <button class="side-action" id="shareBtn" type="button">Share</button>
+      <div class="unit-view-label">Showing measures as:</div>
+      <button class="side-action" id="unitCycleBtn" type="button" aria-label="Change measurement view; current view As Written">As Written&nbsp; ›</button>
+      <div class="unit-conversion-note" id="unitConversionNote">Unrecognized units and ingredients stay as written.</div>
     </div>
 
-    <div>
-      <label for="rawPaste">Paste Raw / PDF Text</label>
-      <textarea id="rawPaste" rows="2" placeholder="Paste recipe text or copied PDF text here..."></textarea>
-      <div class="btn-bar">
-        <button class="btn-secondary" id="parseBtn" type="button" style="padding:5px;">Auto-Split Pasted Text</button>
-        <button class="btn-test" id="sampleBtn" type="button" style="padding:5px;">Load Sample Tortilla</button>
+    <details class="conversion-tool">
+      <summary>Cooking unit converter</summary>
+      <div class="converter-fields">
+        <div>
+          <label for="conversionFrom">Convert from</label>
+          <select id="conversionFrom">
+            <option value="cup">US cup</option>
+            <option value="tbsp">Tablespoon</option>
+            <option value="tsp">Teaspoon</option>
+            <option value="floz">Fluid ounce</option>
+            <option value="ml">Milliliter</option>
+            <option value="g">Gram</option>
+            <option value="kg">Kilogram</option>
+            <option value="oz">Ounce (weight)</option>
+            <option value="lb">Pound</option>
+          </select>
+        </div>
+        <div>
+          <label for="conversionTo">Convert to</label>
+          <select id="conversionTo">
+            <option value="g">Gram</option>
+            <option value="cup">US cup</option>
+            <option value="tsp">Teaspoon</option>
+            <option value="tbsp">Tablespoon</option>
+            <option value="floz">Fluid ounce</option>
+            <option value="ml">Milliliter</option>
+            <option value="kg">Kilogram</option>
+            <option value="oz">Ounce (weight)</option>
+            <option value="lb">Pound</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="conversionIngredient">Ingredient / density</label>
+          <select id="conversionIngredient">
+            <option value="all-purpose flour">Loading ingredients...</option>
+            <option value="custom">Custom density</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="densityGPerCup">Density (grams per US cup)</label>
+          <input id="densityGPerCup" type="number" min="0.01" step="any" value="120" />
+        </div>
+        <div>
+          <label for="conversionValue">Value to convert</label>
+          <input id="conversionValue" type="number" min="0.0001" step="any" value="1" />
+        </div>
+        <div>
+          <label for="conversionPrecision">Round to decimal places</label>
+          <select id="conversionPrecision">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div class="full"><button id="convertValueBtn" type="button">Convert value</button></div>
+        <output class="conversion-result full" id="conversionResult" aria-live="polite"></output>
+        <p class="conversion-disclaimer full">
+          Volume-to-weight results are estimates because ingredient density varies; weigh ingredients for best accuracy. Density references:
+          <a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener noreferrer">King Arthur Baking</a>;
+          US customary-measure guidance:
+          <a href="https://www.nist.gov/pml/owm/metric-si/metric-kitchen/metric-kitchen-culinary-measurement-tips" target="_blank" rel="noopener noreferrer">NIST</a>.
+        </p>
       </div>
-    </div>
+    </details>
 
-    <div>
-      <label for="inTitle">Recipe Title</label>
-      <input id="inTitle" type="text" />
-    </div>
-    <div class="row">
-      <div><label for="inTimes">Prep / Cook / Total</label><input id="inTimes" type="text" /></div>
-      <div><label for="inYield">Yield / Servings</label><input id="inYield" type="text" /></div>
-    </div>
-    <div>
-      <label for="inIngredients">Ingredients (one per line)</label>
-      <textarea id="inIngredients" rows="5"></textarea>
-    </div>
-    <div>
-      <label for="inSteps">Instructions (one step per line)</label>
-      <textarea id="inSteps" rows="7"></textarea>
-    </div>
-    <div>
-      <label for="inNotes">Notes / Nutrition</label>
-      <input id="inNotes" type="text" />
-    </div>
+    <details class="edit-panel">
+      <summary>Edit recipe</summary>
+      <div class="edit-fields">
+        <div>
+          <label for="rawPaste">Paste recipe text / PDF</label>
+          <textarea id="rawPaste" rows="3" placeholder="Paste recipe text, then auto-split…"></textarea>
+          <div class="btn-bar">
+            <button id="parseBtn" type="button">Auto-split text</button>
+            <button id="sampleBtn" type="button">Load sample recipe</button>
+          </div>
+        </div>
+        <div>
+          <label for="inTitle">Recipe title</label>
+          <input id="inTitle" type="text" />
+        </div>
+        <div class="row">
+          <div><label for="inTimes">Prep / cook / total</label><input id="inTimes" type="text" /></div>
+          <div><label for="inYield">Yield / servings</label><input id="inYield" type="text" /></div>
+        </div>
+        <div>
+          <label for="inIngredients">Ingredients (one per line)</label>
+          <textarea id="inIngredients" rows="5"></textarea>
+        </div>
+        <div>
+          <label for="inSteps">Instructions (one per line)</label>
+          <textarea id="inSteps" rows="6"></textarea>
+        </div>
+        <div>
+          <label for="inNotes">Notes / nutrition</label>
+          <input id="inNotes" type="text" />
+        </div>
+        <button id="fitBtn" type="button">Refit recipe card</button>
+      </div>
+    </details>
 
-    <div class="btn-bar">
-      <button class="btn-primary" id="printBtn" type="button">Print / Save PDF</button>
-      <button class="btn-secondary" id="fitBtn" type="button">Refit Layout</button>
-    </div>
-  </div>
+    <select id="formatSelect" aria-hidden="true" tabindex="-1">
+      <option value="size-phone" selected>Phone Mode</option>
+      <option value="size-4x6">4×6</option>
+      <option value="size-5x7">5×7</option>
+      <option value="size-letter">8×11</option>
+    </select>
+    <button class="app-link" type="button" disabled>
+      Get the JGMTR App
+      <span>Google Play · Coming soon</span>
+    </button>
+    <div class="sr-only" id="sizeReadout" aria-live="polite"></div>
+  </aside>
 
-  <div class="stage">
-    <div class="preview-meta-bar" id="sizeReadout">Format: US Letter (8.5" x 11")</div>
+  <main class="stage">
+    <div class="preview-toolbar" id="previewToolbar">
+      <button class="save-recipe-preview" id="saveRecipePreviewBtn" type="button" title="Save in Virtual Recipe Box" aria-label="Save in Virtual Recipe Box">★</button>
+    </div>
     <div id="cardContainer" class="card-container"></div>
     <div id="measureSandbox" class="measure-sandbox" aria-hidden="true"></div>
-  </div>
-
+  </main>
+  <script src="unit-conversions.js"></script>
   <script src="workspace.js"></script>
 </body>
 </html>

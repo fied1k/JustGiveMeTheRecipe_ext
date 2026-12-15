@@ -2,6 +2,33 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.2.2] - 2026-12-15
+
+### Added
+- Added **5x7 Card** (`5" x 7"`) format support in `workspace.html` and `workspace.js`.
+- Added ingredient measurement conversion modes (**As Written**, **Weight (g)**, **Volume (US)**) in `unit-conversions.js` and the workspace controls.
+- Added Virtual Recipe Box rename and remove controls with status feedback in the workspace.
+- Added unit tests in `tests/` (`background-extraction.test.js`, `unit-conversions.test.js`) and extension build, validation, and packaging scripts (`Build-Release.ps1`, `Package-Extension.ps1`, `Test-ChromeExt.ps1`, `build-icons.ps1`, `test-extension.js`).
+
+### Fixed
+- Updated `workspace.html` favicon link to `icons/icon-32.png` to match the updated icon asset names in `manifest.json`.
+
+### Changed
+- Standardized extension icons to `icons/icon-16.png`, `icons/icon-32.png`, `icons/icon-48.png`, and `icons/icon-128.png` and bumped `manifest.json` (`version` and `version_name`) to `1.2.2`.
+
+## [1.2.0] - 2026-12-15
+
+### Added
+- Added the Virtual Recipe Box with browser-local save and reopen controls in the workspace sidebar and recipe preview.
+- Restored the last edited recipe when opening the workspace, with the sample tortilla recipe as the empty-state fallback.
+
+### Fixed
+- Made JSON-LD recipe extraction tolerate raw control characters inside quoted strings, including malformed multiline descriptions.
+
+### Changed
+- Set Phone Cook View as the default workspace format and renamed the sample action to **Load Sample Recipe**.
+- Updated the production extension version to `1.2.0`.
+
 ## [1.1.1-beta.1] - 2026-12-12
 
 ### Added

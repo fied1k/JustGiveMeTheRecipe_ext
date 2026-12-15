@@ -2,11 +2,24 @@
 *.pem
 *.crx
 *.zip
+node_modules/
+release/
 
-# Local agent / IDE / scratch files
+# Local agent / IDE / scratch & staging files
 .gemini/
 .github/
 .vscode/
 skills/
 HANDOVER.md
 npminit.ps1
+beta-notebook/
+OldVersions/
+design-mockups.html
+icon-source.png
+promo-source.png
+screenshot1.png
+icons/icon-source.png
+icons/image_h5KApp.png
+Capture-Store-Screenshots.py
+capture_store_screenshots.py
+image.py

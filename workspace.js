@@ -2,7 +2,7 @@ const el = (id) => document.getElementById(id);
 
 const FORMAT_CONFIG = {
   "size-letter": {
-    label: 'US Letter (8.5" x 11")',
+    label: '8x11 Page (8.5" x 11")',
     maxFs: 20,
     minFs: 9.5,
     hardMinFs: 7.5,
@@ -17,13 +17,13 @@ const FORMAT_CONFIG = {
     hardMinFs: 7.5,
     pageCss: "@media print { @page { size: 6in 4in; margin: 0; } }"
   },
-  "size-3x5": {
-    label: '3x5 Index Card (5" x 3")',
-    maxFs: 11.5,
-    minFs: 9,
-    multiFs: 9.5,
-    hardMinFs: 7.5,
-    pageCss: "@media print { @page { size: 5in 3in; margin: 0; } }"
+  "size-5x7": {
+    label: '5x7 Card (5" x 7")',
+    maxFs: 17,
+    minFs: 12,
+    multiFs: 13,
+    hardMinFs: 9,
+    pageCss: "@media print { @page { size: 5in 7in; margin: 0; } }"
   },
   "size-phone": {
     label: "Phone Cook View (390px)",
@@ -39,8 +39,191 @@ const BUNDLED_FONT_FAMILIES = {
   "font-lexend": "Lexend"
 };
 
+const UNIT_MODES = [
+  { value: "original", label: "As Written" },
+  { value: "weight", label: "Weight (g)" },
+  { value: "volume", label: "Volume (US)" }
+];
+
 let currentRenderSeq = 0;
 let debounceTimer = null;
+let savedRecipes = [];
+let currentSavedRecipeId = null;
+let currentUnitMode = "original";
+
+function setRecipeBoxStatus(message, isError) {
+  const status = el("recipeBoxStatus");
+  status.textContent = message;
+  status.classList.toggle("has-error", Boolean(isError));
+}
+
+function updateSavedRecipeActions() {
+  const hasSelection = savedRecipes.some((recipe) => recipe.id === el("savedRecipeSelect").value);
+  el("renameSavedRecipeBtn").disabled = !hasSelection;
+  el("removeSavedRecipeBtn").disabled = !hasSelection;
+}
+
+function setUnitMode(mode, shouldRender) {
+  const selectedMode = UNIT_MODES.find((option) => option.value === mode) || UNIT_MODES[0];
+  currentUnitMode = selectedMode.value;
+  el("measurementModeSelect").value = selectedMode.value;
+  el("unitCycleBtn").textContent = `${selectedMode.label}  ›`;
+  el("unitCycleBtn").setAttribute(
+    "aria-label",
+    `Change measurement view; current view ${selectedMode.label}`
+  );
+  el("unitConversionNote").textContent = selectedMode.value === "original"
+    ? "Unrecognized units and ingredients stay as written."
+    : "Volume-to-weight conversions use ingredient-specific estimates; unsupported lines stay as written.";
+  if (shouldRender) renderAndFit();
+}
+
+function renderSavedRecipes() {
+  const select = el("savedRecipeSelect");
+  const selectedId = select.value;
+  select.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = savedRecipes.length
+    ? "Open a saved recipe..."
+    : "Virtual Recipe Box (no saved recipes)";
+  select.appendChild(placeholder);
+  savedRecipes.forEach((recipe) => {
+    const option = document.createElement("option");
+    option.value = recipe.id;
+    option.textContent = recipe.title || "Untitled Recipe";
+    select.appendChild(option);
+  });
+  if (savedRecipes.some((recipe) => recipe.id === selectedId)) {
+    select.value = selectedId;
+  }
+  updateSavedRecipeActions();
+}
+
+function readSavedRecipes() {
+  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+    chrome.storage.local.get("savedRecipes", (result) => {
+      if (chrome.runtime.lastError) {
+        setRecipeBoxStatus(chrome.runtime.lastError.message, true);
+        return;
+      }
+      savedRecipes = Array.isArray(result.savedRecipes) ? result.savedRecipes : [];
+      renderSavedRecipes();
+    });
+    return;
+  }
+  try {
+    const stored = localStorage.getItem("jgmtr_savedRecipes");
+    savedRecipes = stored ? JSON.parse(stored) : [];
+    if (!Array.isArray(savedRecipes)) savedRecipes = [];
+    renderSavedRecipes();
+  } catch (error) {
+    setRecipeBoxStatus("Could not read saved recipes from this browser.", true);
+  }
+}
+
+function writeSavedRecipes(onSaved) {
+  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+    chrome.storage.local.set({ savedRecipes }, () => {
+      if (chrome.runtime.lastError) {
+        setRecipeBoxStatus(chrome.runtime.lastError.message, true);
+        return;
+      }
+      onSaved();
+    });
+    return;
+  }
+  try {
+    localStorage.setItem("jgmtr_savedRecipes", JSON.stringify(savedRecipes));
+    onSaved();
+  } catch (error) {
+    setRecipeBoxStatus("Could not update the Virtual Recipe Box in this browser.", true);
+  }
+}
+
+function saveCurrentRecipe() {
+  const current = getRecipeData();
+  const existingIndex = savedRecipes.findIndex((saved) => saved.id === currentSavedRecipeId);
+  const existingId = existingIndex >= 0 ? currentSavedRecipeId : null;
+  const normalizedTitle = current.title.trim().replace(/\s+/g, " ").toLowerCase();
+  const duplicate = savedRecipes.find((saved) =>
+    saved.id !== existingId &&
+    String(saved.title || "").trim().replace(/\s+/g, " ").toLowerCase() === normalizedTitle
+  );
+  if (duplicate && !window.confirm(
+    `A saved recipe titled "${duplicate.title}" already exists. Save another copy anyway?`
+  )) {
+    return;
+  }
+  const recipe = {
+    id: existingId || `saved_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    title: current.title,
+    times: current.times,
+    yieldText: current.yieldText,
+    ingredients: current.ingredients,
+    steps: current.steps,
+    notes: current.notes,
+    rawPaste: el("rawPaste").value
+  };
+  if (existingIndex >= 0) {
+    savedRecipes[existingIndex] = recipe;
+  } else {
+    savedRecipes.unshift(recipe);
+  }
+  writeSavedRecipes(() => {
+    currentSavedRecipeId = recipe.id;
+    renderSavedRecipes();
+    el("savedRecipeSelect").value = recipe.id;
+    updateSavedRecipeActions();
+    setRecipeBoxStatus("Saved in Virtual Recipe Box.", false);
+  });
+}
+
+function renameSelectedSavedRecipe() {
+  const recipe = savedRecipes.find((saved) => saved.id === el("savedRecipeSelect").value);
+  if (!recipe) return;
+  const title = window.prompt("Enter a new name for this saved recipe:", recipe.title || "");
+  if (title === null) return;
+  const newTitle = title.trim();
+  if (!newTitle) {
+    setRecipeBoxStatus("A saved recipe name cannot be empty.", true);
+    return;
+  }
+  const normalizedTitle = newTitle.replace(/\s+/g, " ").toLowerCase();
+  const duplicate = savedRecipes.find((saved) =>
+    saved.id !== recipe.id &&
+    String(saved.title || "").trim().replace(/\s+/g, " ").toLowerCase() === normalizedTitle
+  );
+  if (duplicate && !window.confirm(
+    `Another saved recipe is already titled "${duplicate.title}". Rename this recipe anyway?`
+  )) {
+    return;
+  }
+
+  recipe.title = newTitle;
+  writeSavedRecipes(() => {
+    renderSavedRecipes();
+    el("savedRecipeSelect").value = recipe.id;
+    updateSavedRecipeActions();
+    if (currentSavedRecipeId === recipe.id) {
+      el("inTitle").value = newTitle;
+      renderAndFit();
+      persistLastWorkspaceRecipe();
+    }
+    setRecipeBoxStatus("Saved recipe renamed.", false);
+  });
+}
+
+function removeSelectedSavedRecipe() {
+  const recipe = savedRecipes.find((saved) => saved.id === el("savedRecipeSelect").value);
+  if (!recipe || !window.confirm(`Remove "${recipe.title}" from the Virtual Recipe Box?`)) return;
+  savedRecipes = savedRecipes.filter((saved) => saved.id !== recipe.id);
+  if (currentSavedRecipeId === recipe.id) currentSavedRecipeId = null;
+  writeSavedRecipes(() => {
+    renderSavedRecipes();
+    setRecipeBoxStatus(`Removed "${recipe.title}" from the Virtual Recipe Box.`, false);
+  });
+}
 
 function decodeEntities(str) {
   if (!str || typeof str !== "string" || str.indexOf("&") === -1) return str || "";
@@ -207,9 +390,9 @@ function applyTypography(card, sizePx, fmt) {
   } else if (fmt === "size-4x6") {
     card.style.setProperty("--line-h", sizePx >= 11 ? "1.32" : sizePx >= 9.5 ? "1.26" : "1.2");
     card.style.setProperty("--item-gap", sizePx >= 11 ? "3px" : sizePx >= 9.5 ? "2px" : "1px");
-  } else if (fmt === "size-3x5") {
-    card.style.setProperty("--line-h", sizePx >= 10 ? "1.28" : sizePx >= 8.5 ? "1.22" : "1.18");
-    card.style.setProperty("--item-gap", sizePx >= 10 ? "2.5px" : sizePx >= 8.5 ? "1.5px" : "1px");
+  } else if (fmt === "size-5x7") {
+    card.style.setProperty("--line-h", sizePx >= 14 ? "1.42" : sizePx >= 11 ? "1.34" : "1.24");
+    card.style.setProperty("--item-gap", sizePx >= 14 ? "4px" : sizePx >= 11 ? "3px" : "2px");
   }
 }
 
@@ -420,8 +603,20 @@ function performRenderAndFit() {
   const font = el("fontSelect").value;
   const cfg = FORMAT_CONFIG[fmt] || FORMAT_CONFIG["size-letter"];
   const data = getRecipeData();
+  const unitMode = currentUnitMode;
+  if (unitMode === "weight" || unitMode === "volume") {
+    data.ingredients = data.ingredients.map((line) => window.JGMTRUnitConverter.convertLine(line, unitMode).text);
+    data.steps = data.steps.map((line) => window.JGMTRUnitConverter.convertLine(line, unitMode).text);
+  }
   const container = el("cardContainer");
   const sandbox = el("measureSandbox") || container;
+  const previewWidths = {
+    "size-letter": "8.5in",
+    "size-4x6": "6in",
+    "size-5x7": "5in",
+    "size-phone": "840px"
+  };
+  el("previewToolbar").style.width = `min(100%, ${previewWidths[fmt] || previewWidths["size-letter"]})`;
 
   updatePrintPageRule(fmt);
 
@@ -465,7 +660,7 @@ function performRenderAndFit() {
     return;
   }
 
-  // Index cards (4x6 and 3x5): measure single card off-screen via binary search, paginate if needed
+  // Fixed-size cards: fit a single card when possible, then paginate overflow.
   const singleCard = buildFullSingleCard(data, fmt, theme, font);
   sandbox.replaceChildren(singleCard);
 
@@ -524,8 +719,40 @@ function scheduleRenderAndFit() {
   if (debounceTimer) clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
     debounceTimer = null;
+    persistLastWorkspaceRecipe();
     renderAndFit();
   }, 120);
+}
+
+function persistLastWorkspaceRecipe() {
+  const recipe = getRecipeData();
+  const storedRecipe = {
+    title: recipe.title,
+    times: recipe.times,
+    yieldText: recipe.yieldText,
+    ingredients: recipe.ingredients,
+    steps: recipe.steps,
+    notes: recipe.notes
+  };
+  try {
+    localStorage.setItem("jgmtr_lastRecipe", JSON.stringify(storedRecipe));
+  } catch (e) {}
+  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+    chrome.storage.local.set({ lastRecipe: storedRecipe });
+  }
+}
+
+function populateFromWorkspaceRecipe(recipe) {
+  currentSavedRecipeId = recipe.id || null;
+  el("inTitle").value = decodeEntities(recipe.title || "");
+  el("inTimes").value = decodeEntities(recipe.times || "");
+  el("inYield").value = decodeEntities(recipe.yieldText || "");
+  el("inIngredients").value = (recipe.ingredients || []).map(decodeEntities).join("\n");
+  el("inSteps").value = (recipe.steps || []).map(decodeEntities).join("\n");
+  el("inNotes").value = decodeEntities(recipe.notes || "");
+  el("rawPaste").value = recipe.rawPaste || "";
+  renderAndFit();
+  persistLastWorkspaceRecipe();
 }
 
 if (document.fonts && typeof document.fonts.addEventListener === "function") {
@@ -535,6 +762,7 @@ if (document.fonts && typeof document.fonts.addEventListener === "function") {
 }
 
 function loadSampleTortilla() {
+  currentSavedRecipeId = null;
   el("inTitle").value = "Best Ever Homemade Flour Tortillas";
   el("inTimes").value = "Prep: 25 mins | Rest: 15 mins | Cook: 25 mins";
   el("inYield").value = "16 tortillas";
@@ -559,6 +787,7 @@ function loadSampleTortilla() {
   el("inNotes").value =
     "125 kcal | Store airtight 24 hrs at room temp, 1 wk refrigerated, or freeze separated with parchment.";
   renderAndFit();
+  persistLastWorkspaceRecipe();
 }
 
 function looksLikeIngredientLine(line) {
@@ -586,6 +815,7 @@ function looksLikeStepStart(line) {
 }
 
 function parsePastedRecipe(rawText) {
+  currentSavedRecipeId = null;
   const lines = rawText
     .split(/\r?\n/)
     .map((l) => decodeEntities(l).trim())
@@ -672,11 +902,76 @@ function parsePastedRecipe(rawText) {
   el("inSteps").value = steps.join("\n");
   el("inNotes").value = notes.join(" | ");
   renderAndFit();
+  persistLastWorkspaceRecipe();
 }
 
 el("sampleBtn").addEventListener("click", loadSampleTortilla);
+el("saveRecipeBtn").addEventListener("click", saveCurrentRecipe);
+el("saveRecipePreviewBtn").addEventListener("click", saveCurrentRecipe);
+el("formatCycleBtn").addEventListener("click", () => {
+  const formats = [
+    { value: "size-phone", label: "Phone Mode" },
+    { value: "size-4x6", label: "4×6 Card" },
+    { value: "size-5x7", label: "5×7 Card" },
+    { value: "size-letter", label: "8×11 Page" }
+  ];
+  const currentIndex = formats.findIndex((format) => format.value === el("formatSelect").value);
+  const next = formats[(currentIndex + 1) % formats.length];
+  el("formatSelect").value = next.value;
+  el("formatCycleBtn").textContent = `${next.label}  ›`;
+  el("formatCycleBtn").setAttribute("aria-label", `Switch format; current format ${next.label}`);
+  renderAndFit();
+});
+el("unitCycleBtn").addEventListener("click", () => {
+  const currentIndex = UNIT_MODES.findIndex((mode) => mode.value === currentUnitMode);
+  const next = UNIT_MODES[(currentIndex + 1) % UNIT_MODES.length];
+  setUnitMode(next.value, true);
+});
+el("measurementModeSelect").addEventListener("change", (event) => {
+  setUnitMode(event.target.value, true);
+});
+el("customizeBtn").addEventListener("click", () => {
+  const panel = el("customizePanel");
+  const isOpen = panel.classList.toggle("is-open");
+  el("customizeBtn").setAttribute("aria-expanded", String(isOpen));
+});
+el("savedRecipeSelect").addEventListener("change", (event) => {
+  const recipe = savedRecipes.find((saved) => saved.id === event.target.value);
+  updateSavedRecipeActions();
+  if (!recipe) return;
+  currentSavedRecipeId = recipe.id;
+  populateFromWorkspaceRecipe(recipe);
+  setRecipeBoxStatus(`Loaded "${recipe.title}".`, false);
+});
+el("renameSavedRecipeBtn").addEventListener("click", renameSelectedSavedRecipe);
+el("removeSavedRecipeBtn").addEventListener("click", removeSelectedSavedRecipe);
 el("fitBtn").addEventListener("click", renderAndFit);
 el("printBtn").addEventListener("click", () => window.print());
+el("shareBtn").addEventListener("click", async () => {
+  if (typeof navigator.share !== "function") {
+    setRecipeBoxStatus("Sharing is not supported in this browser.", true);
+    return;
+  }
+  const recipe = getRecipeData();
+  const recipeText = [
+    recipe.title,
+    recipe.times,
+    recipe.yieldText,
+    "",
+    "Ingredients:",
+    ...recipe.ingredients.map((item) => `• ${item}`),
+    "",
+    "Instructions:",
+    ...recipe.steps.map((step, index) => `${index + 1}. ${step}`),
+    recipe.notes ? `\nNotes: ${recipe.notes}` : ""
+  ].filter(Boolean).join("\n");
+  try {
+    await navigator.share({ title: recipe.title, text: recipeText });
+  } catch (error) {
+    if (error && error.name === "AbortError") return;
+    setRecipeBoxStatus("Could not share this recipe.", true);
+  }
+});
 
 ["inTitle", "inTimes", "inYield", "inIngredients", "inSteps", "inNotes"].forEach((id) => {
   el(id).addEventListener("input", scheduleRenderAndFit);
@@ -686,7 +981,55 @@ el("formatSelect").addEventListener("change", renderAndFit);
 el("themeSelect").addEventListener("change", renderAndFit);
 el("fontSelect").addEventListener("change", renderAndFit);
 
-function applySavedDefaults(defaultTheme, defaultFont) {
+function populateConversionIngredients() {
+  const select = el("conversionIngredient");
+  select.replaceChildren();
+  const ingredients = window.JGMTRUnitConverter.getIngredientDensities();
+  ingredients.forEach((ingredient) => {
+    const option = document.createElement("option");
+    option.value = ingredient.name;
+    option.dataset.density = String(ingredient.gramsPerCup);
+    option.textContent = `${ingredient.name} · ${ingredient.gramsPerCup.toFixed(1)} g/cup`;
+    select.appendChild(option);
+  });
+  const customOption = document.createElement("option");
+  customOption.value = "custom";
+  customOption.textContent = "Custom density";
+  select.appendChild(customOption);
+  select.value = "All-purpose flour";
+  el("densityGPerCup").value = select.selectedOptions[0].dataset.density;
+}
+
+populateConversionIngredients();
+
+el("conversionIngredient").addEventListener("change", () => {
+  const option = el("conversionIngredient").selectedOptions[0];
+  el("densityGPerCup").value = option.dataset.density || "";
+});
+
+el("convertValueBtn").addEventListener("click", () => {
+  const amount = Number(el("conversionValue").value);
+  const from = el("conversionFrom");
+  const to = el("conversionTo");
+  const density = Number(el("densityGPerCup").value);
+  const precision = Number(el("conversionPrecision").value);
+  const result = window.JGMTRUnitConverter.convertAmount(
+    amount,
+    from.value,
+    to.value,
+    density,
+    precision
+  );
+  const output = el("conversionResult");
+  if (!result) {
+    output.textContent = "Enter a positive value and a valid density for weight/volume conversions.";
+    return;
+  }
+  const displayedValue = result.value.toFixed(precision);
+  output.textContent = `${amount} ${from.options[from.selectedIndex].textContent} = ${result.approximate ? "≈ " : ""}${displayedValue} ${result.unit}${result.approximate ? " (density estimate)" : ""}`;
+});
+
+function applySavedDefaults(defaultTheme, defaultFont, defaultUnitMode) {
   const themeSel = el("themeSelect");
   const fontSel = el("fontSelect");
   if (defaultTheme && Array.from(themeSel.options).some((o) => o.value === defaultTheme)) {
@@ -695,23 +1038,45 @@ function applySavedDefaults(defaultTheme, defaultFont) {
   if (defaultFont && Array.from(fontSel.options).some((o) => o.value === defaultFont)) {
     fontSel.value = defaultFont;
   }
+  setUnitMode(defaultUnitMode || "original", false);
 }
 
 el("saveDefaultBtn").addEventListener("click", () => {
   const defaultTheme = el("themeSelect").value;
   const defaultFont = el("fontSelect").value;
+  const defaultUnitMode = el("measurementModeSelect").value;
+  const defaults = { defaultTheme, defaultFont, defaultUnitMode };
+  let localStorageError = null;
   try {
     localStorage.setItem("jgmtr_defaultTheme", defaultTheme);
     localStorage.setItem("jgmtr_defaultFont", defaultFont);
-  } catch (e) {}
-  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
-    chrome.storage.local.set({ defaultTheme, defaultFont });
+    localStorage.setItem("jgmtr_defaultUnitMode", defaultUnitMode);
+  } catch (error) {
+    localStorageError = error;
   }
-  const btn = el("saveDefaultBtn");
-  btn.textContent = "Saved ✓";
-  setTimeout(() => {
-    btn.textContent = "Set Default";
-  }, 1500);
+  const showSaved = () => {
+    const btn = el("saveDefaultBtn");
+    btn.textContent = "Saved ✓";
+    setRecipeBoxStatus("Default display settings saved.", false);
+    setTimeout(() => {
+      btn.textContent = "Make default";
+    }, 1500);
+  };
+  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+    chrome.storage.local.set(defaults, () => {
+      if (chrome.runtime.lastError) {
+        setRecipeBoxStatus(chrome.runtime.lastError.message, true);
+        return;
+      }
+      showSaved();
+    });
+    return;
+  }
+  if (localStorageError) {
+    setRecipeBoxStatus("Could not save display defaults in this browser.", true);
+    return;
+  }
+  showSaved();
 });
 
 el("parseBtn").addEventListener("click", () => {
@@ -719,6 +1084,7 @@ el("parseBtn").addEventListener("click", () => {
 });
 
 function populateFromExtracted(recipe) {
+  currentSavedRecipeId = null;
   if (recipe.isPdf) {
     el("inTitle").value = decodeEntities(recipe.title || "PDF Recipe");
     el("inTimes").value = "";
@@ -728,11 +1094,14 @@ function populateFromExtracted(recipe) {
     el("inNotes").value = "";
     const pasteBox = el("rawPaste");
     pasteBox.value = "";
+    const editPanel = pasteBox.closest("details");
+    if (editPanel) editPanel.open = true;
     pasteBox.placeholder =
       "Chrome's PDF viewer blocks automatic extraction. Copy the recipe text from the PDF, paste it here, and click Auto-Split Pasted Text.";
     pasteBox.focus();
     renderAndFit();
     setReadout("PDF detected — copy text from the PDF into Paste Raw / PDF Text and click Auto-Split", true);
+    persistLastWorkspaceRecipe();
     return;
   }
 
@@ -756,20 +1125,32 @@ function populateFromExtracted(recipe) {
     el("rawPaste").value = recipe.rawFallback;
   }
   renderAndFit();
+  persistLastWorkspaceRecipe();
 }
 
 if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+  readSavedRecipes();
   const params = new URLSearchParams(window.location.search);
   const rid = params.get("rid");
-  const keysToFetch = ["pendingRecipe", "defaultTheme", "defaultFont"];
-  if (rid) keysToFetch.push(rid);
-
-  chrome.storage.local.get(keysToFetch, (res) => {
-    applySavedDefaults(res.defaultTheme, res.defaultFont);
+  chrome.storage.local.get(null, (res) => {
+    applySavedDefaults(res.defaultTheme, res.defaultFont, res.defaultUnitMode);
     if (res.pendingRecipe) {
       chrome.storage.local.remove("pendingRecipe");
     }
-    const extracted = rid ? res[rid] : res.pendingRecipe;
+    let extracted = rid ? res[rid] : null;
+    if (!extracted && res.pendingRecipe) extracted = res.pendingRecipe;
+    if (!extracted && res.lastRecipe) {
+      populateFromWorkspaceRecipe(res.lastRecipe);
+      return;
+    }
+    if (!extracted && res.lastRecipeId) extracted = res[res.lastRecipeId];
+    if (!extracted) {
+      const recipeKeys = Object.keys(res)
+        .filter((key) => key.indexOf("recipe_") === 0)
+        .sort()
+        .reverse();
+      if (recipeKeys.length) extracted = res[recipeKeys[0]];
+    }
     if (!extracted) {
       loadSampleTortilla();
       return;
@@ -777,11 +1158,21 @@ if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
     populateFromExtracted(extracted);
   });
 } else {
+  readSavedRecipes();
   try {
     applySavedDefaults(
       localStorage.getItem("jgmtr_defaultTheme"),
-      localStorage.getItem("jgmtr_defaultFont")
+      localStorage.getItem("jgmtr_defaultFont"),
+      localStorage.getItem("jgmtr_defaultUnitMode")
     );
-  } catch (e) {}
-  loadSampleTortilla();
+    const lastRecipeJson = localStorage.getItem("jgmtr_lastRecipe");
+    if (lastRecipeJson) {
+      const lastRecipe = JSON.parse(lastRecipeJson);
+      populateFromWorkspaceRecipe(lastRecipe);
+    } else {
+      loadSampleTortilla();
+    }
+  } catch (e) {
+    loadSampleTortilla();
+  }
 }
