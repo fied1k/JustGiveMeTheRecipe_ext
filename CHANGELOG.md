@@ -2,6 +2,12 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.2.3] - 2026-12-15
+
+### Added
+- Added [PRIVACY.md](PRIVACY.md) for Chrome Web Store submission.
+- Added [validate-submission.js](validate-submission.js) (`npm run validate:submission`) to validate submission ZIP hygiene, manifest rules, icon dimensions, and live Chromium/DevTools behavior.
+
 ## [1.2.2] - 2026-12-15
 
 ### Added

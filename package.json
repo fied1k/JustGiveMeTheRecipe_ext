@@ -1,4 +1,8 @@
 {
+  "scripts": {
+    "test": "node --test tests/background-extraction.test.js tests/unit-conversions.test.js",
+    "validate:submission": "node validate-submission.js"
+  },
   "devDependencies": {
     "puppeteer": "^26.1.0",
     "sharp": "^0.35.6"
