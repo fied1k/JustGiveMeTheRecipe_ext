@@ -2,6 +2,11 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.2.6] - 2026-12-15
+
+### Fixed
+- Normalized ISO 8601 durations in seconds or overflow minutes (e.g., `PT900S`, `PT5400S`, `PT90M`) and plain-text second strings into minutes and hours/minutes in `workspace.js`.
+
 ## [1.2.5] - 2026-12-15
 
 ### Changed

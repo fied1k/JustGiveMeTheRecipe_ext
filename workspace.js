@@ -235,9 +235,30 @@ function decodeEntities(str) {
   }
 }
 
+function formatTotalSeconds(totalSeconds) {
+  if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return "";
+  const roundedSecs = Math.round(totalSeconds);
+  if (roundedSecs < 60) return `${roundedSecs} sec`;
+
+  const totalMins = Math.round(roundedSecs / 60);
+  const days = Math.floor(totalMins / 1440);
+  const hours = Math.floor((totalMins % 1440) / 60);
+  const mins = totalMins % 60;
+
+  const parts = [];
+  if (days > 0) parts.push(`${days} ${days === 1 ? "day" : "days"}`);
+  if (hours > 0) parts.push(`${hours} ${hours === 1 ? "hr" : "hrs"}`);
+  if (mins > 0) parts.push(`${mins} min`);
+  return parts.join(" ");
+}
+
 function formatDuration(raw) {
   if (!raw) return "";
   const cleaned = decodeEntities(String(raw)).trim();
+  const secOnly = cleaned.match(/^(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|s)$/i);
+  if (secOnly) {
+    return formatTotalSeconds(parseFloat(secOnly[1]));
+  }
   const m = cleaned.match(
     /^P(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$/i
   );
@@ -249,12 +270,7 @@ function formatDuration(raw) {
   const mins = m[3] ? parseFloat(m[3]) : 0;
   const secs = m[4] ? parseFloat(m[4]) : 0;
 
-  const parts = [];
-  if (days > 0) parts.push(`${days} ${days === 1 ? "day" : "days"}`);
-  if (hours > 0) parts.push(`${hours} ${hours === 1 ? "hr" : "hrs"}`);
-  if (mins > 0) parts.push(`${Math.round(mins)} min`);
-  if (secs > 0 && hours === 0 && mins === 0) parts.push(`${Math.round(secs)} sec`);
-  return parts.join(" ");
+  return formatTotalSeconds(days * 86400 + hours * 3600 + mins * 60 + secs);
 }
 
 function updatePrintPageRule(fmt) {
