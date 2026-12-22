@@ -2,6 +2,18 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.2.7] - 2026-12-22
+
+### Changed
+- Renamed the extension's display name and toolbar title to `Just Give Me The Recipe` in `manifest.json`.
+- Re-centered the `icons/icon-128.png` artwork inside 96x96 px with 16 px of transparent padding, per Chrome Web Store icon guidelines.
+
+### Removed
+- Removed the disabled "Get the JGMTR App · Coming soon" button from `workspace.html`.
+
+### Added
+- Added `store-assets/` with five 1280x800 store screenshots and a 440x280 small promo tile.
+
 ## [1.2.6] - 2026-12-15
 
 ### Fixed

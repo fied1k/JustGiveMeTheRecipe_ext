@@ -1,6 +1,6 @@
-# JustGiveMeTheRecipe
+# Just Give Me The Recipe
 
-**Version:** 1.2.6
+**Version:** 1.2.7
 
 A Chrome Manifest V3 extension for **Chrome Browser on Windows and Mac** that turns any recipe webpage or pasted recipe text into a clean, printable recipe card or mobile-friendly cook view.
 
@@ -28,6 +28,7 @@ A Chrome Manifest V3 extension for **Chrome Browser on Windows and Mac** that tu
 - `workspace.js` — Recipe parsing, card rendering, typography scaling, and format/theme/font controls
 - `unit-conversions.js` — Ingredient measurement parsing and volume/weight conversion helpers
 - `icons/` — Extension toolbar and page icons (`16`, `32`, `48`, `128` px)
+- `store-assets/` — Chrome Web Store screenshots (1280x800) and small promo tile (440x280); not packaged into the extension
 - `fonts/` — Bundled `.woff2` files for OpenDyslexic, Atkinson Hyperlegible, and Lexend
 - `tests/` — Unit tests for JSON-LD extraction and ingredient unit conversions
 - `.gitignore` — Excludes signing keys, archives, dependencies, and local scratch directories
@@ -39,4 +40,4 @@ A Chrome Manifest V3 extension for **Chrome Browser on Windows and Mac** that tu
 1. Open `chrome://extensions/` in Chrome.
 2. Enable **Developer mode** (top-right toggle).
 3. Click **Load unpacked** and select the `JustGiveMeTheRecipe` folder.
-4. Navigate to any recipe page and click the **JustGiveMeTheRecipe** toolbar icon.
+4. Navigate to any recipe page and click the **Just Give Me The Recipe** toolbar icon.
