@@ -1,24 +1,44 @@
-# Privacy Policy for JustGiveMeTheRecipe
+# JustGiveMeTheRecipe Privacy Policy
 
-**Effective Date:** December 15, 2026
+Effective date: December 21, 2026
 
-**JustGiveMeTheRecipe** ("the Extension") is a Chrome Manifest V3 extension that formats recipes into a clean, printable notebook workspace. Your privacy is respected by design: the Extension operates **100% locally** in your browser and does not collect, transmit, sell, or share any personal or browsing data.
+JustGiveMeTheRecipe is a Chrome extension that turns recipes into a clean, printable workspace. It processes your data on your device. The developer does not receive, collect or sell it, and the extension has no accounts, analytics, ads or tracking.
 
-## 1. Data We Do Not Collect
-JustGiveMeTheRecipe does **not** collect, transmit, or store on external servers:
-- Personally identifiable information (name, email, address, etc.)
-- Authentication, financial, health, or location data
-- Web browsing history or background user activity
-- Analytics, telemetry, or crash reports
+## What the extension handles
 
-## 2. How Permissions Are Used Locally
-- **`activeTab` & `scripting`:** Used only when you explicitly click the **JustGiveMeTheRecipe** toolbar icon. The Extension reads recipe content (such as JSON-LD, Microdata, or visible page text) from the currently active tab to display it in your local `workspace.html` view.
-- **`storage`:** Used via `chrome.storage.local` (with `localStorage` fallback) to pass the extracted recipe to the workspace, remember your preferred theme and font, restore your last edited recipe, and save recipes in your local **Virtual Recipe Box**. All stored data remains on your device and can be cleared at any time by removing recipes in the workspace or uninstalling the Extension.
+- **Page content, when you click the toolbar icon:** the extension reads the current tab to find the recipe: its title, ingredients, steps, times, servings and page address. If it finds no structured recipe data, it keeps up to 12,000 characters of the page's visible text so you can work from it. For a PDF, it records only the title and address.
+- **Recipes you paste, edit or save:** including your notes.
+- **Preferences:** color theme, font and unit view.
 
-## 3. Third-Party Services & Remote Code
-- All HTML, CSS, JavaScript, and font files (`.woff2`) are bundled directly inside the Extension package.
-- The Extension does not load remote code or communicate with external APIs or third-party trackers.
+The extension does not read pages in the background or keep a general record of your browsing.
 
-## 4. Contact
-If you have questions about this Privacy Policy or the Extension, please open an issue at:
-https://github.com/fied1k/JustGiveMeTheRecipe_ext/issues
+## How it is used and stored
+
+This data is used only to show, convert, print, share and save your recipes. It is stored in your browser's local extension storage: a few recently captured recipes, the last recipe you worked on, your Recipe Box and your preferences.
+
+## Sharing
+
+The extension sends no data to the developer or to any server. If you press **Share**, the recipe title, times, servings, ingredients, steps and notes go to your device's share menu, and from there to the app or person you choose. That app's privacy policy then applies.
+
+The extension contains links to outside websites, such as measurement references. Opening one is subject to that site's privacy policy.
+
+## Permissions
+
+- **activeTab** and **scripting:** read the recipe from the current tab after you click the icon.
+- **storage:** save recipes and preferences on your device.
+
+All code and fonts are included in the extension. It loads no remote code.
+
+## Keeping and deleting data
+
+Data stays on your device until it is replaced or deleted. You can remove saved recipes from the Recipe Box. Recently captured and last-used copies may remain after that; uninstalling the extension deletes all of its stored data.
+
+## Limited Use
+
+The use of information received from Google APIs will adhere to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements.
+
+## Changes and contact
+
+Changes to this policy will be posted on this page with a new effective date. Questions: [open an issue on GitHub](https://github.com/fied1k/JustGiveMeTheRecipe_ext/issues). Issues are public, so leave out personal information.
+
+This policy is also published at https://fied1k.github.io/privacy.html
