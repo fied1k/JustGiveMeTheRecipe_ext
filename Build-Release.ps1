@@ -4,11 +4,13 @@ param (
     [string]$PromoSource = ".\promo-source.png",
     [string]$ReleaseDir = ".\release",
     [int]$Tolerance = 25,
-    [switch]$SkipVersionBump
+    [switch]$SkipVersionBump,
+    [switch]$RegenerateIcons
 )
 
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 function Resolve-FullPath {
@@ -132,12 +134,15 @@ foreach ($size in @(128, 48, 32, 16)) {
     $cg.Dispose()
 
     $outFile = Join-Path $iconsOutDir "icon-$size.png"
-    if (Test-Path $outFile) { Remove-Item $outFile -Force }
-    $canvas.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png)
+    # Committed icons are kept unless -RegenerateIcons is passed (the committed 128px icon differs from a fresh render)
+    if ($RegenerateIcons -or -not (Test-Path $outFile)) {
+        if (Test-Path $outFile) { Remove-Item $outFile -Force }
+        $canvas.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png)
+    }
     $canvas.Dispose()
 }
 $croppedBmp.Dispose()
-Write-Host "1. Generated 16, 32, 48, and 128px icons in $iconsOutDir" -ForegroundColor Green
+Write-Host "1. Icons ready in $iconsOutDir (existing files kept; use -RegenerateIcons to rebuild)" -ForegroundColor Green
 
 # 4. Ensure PromoSource exists and export 440x280 24-bit RGB PNG
 Ensure-ParentDirectory -FilePath $resolvedPromo
@@ -201,29 +206,30 @@ if (-not (Test-Path $manifestPath)) {
         icons            = $iconsConfig
     }
     $newVersion = "1.0.0"
+    $utf8NoBomNew = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($manifestPath, ($manifestObj | ConvertTo-Json -Depth 10), $utf8NoBomNew)
 } else {
-    $manifestObj = Get-Content $manifestPath -Raw | ConvertFrom-Json
-    if ($null -eq $manifestObj.PSObject.Properties["icons"]) {
-        $manifestObj | Add-Member -MemberType NoteProperty -Name "icons" -Value $iconsConfig
-    } else {
-        $manifestObj.icons = $iconsConfig
-    }
+    # Edit only the top-level "version" value so the diff stays on the version line.
+    # The icons block already exists in the committed manifest and is left as is.
+    $manifestText = [System.IO.File]::ReadAllText($manifestPath)
+    $versionPattern = '"version"\s*:\s*"([^"]*)"'
+    $versionMatch = [regex]::Match($manifestText, $versionPattern)
+    if (-not $versionMatch.Success) { throw "No version field found in $manifestPath" }
 
-    $currentVersion = if ($manifestObj.version) { [string]$manifestObj.version } else { "1.0.0" }
+    $currentVersion = $versionMatch.Groups[1].Value
     if (-not $SkipVersionBump) {
         $parts = $currentVersion.Split('.')
         while ($parts.Count -lt 3) { $parts += "0" }
         $parts[-1] = ([int]$parts[-1] + 1).ToString()
         $newVersion = $parts -join '.'
-        $manifestObj.version = $newVersion
     } else {
         $newVersion = $currentVersion
     }
-}
 
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-$jsonText = $manifestObj | ConvertTo-Json -Depth 10
-[System.IO.File]::WriteAllText($manifestPath, $jsonText, $utf8NoBom)
+    $manifestText = [regex]::new($versionPattern).Replace($manifestText, ('"version": "' + $newVersion + '"'), 1)
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($manifestPath, $manifestText, $utf8NoBom)
+}
 Write-Host "3. Updated manifest.json (version $newVersion)" -ForegroundColor Green
 
 # 6. Package extension into clean Chrome Web Store .zip
@@ -233,10 +239,23 @@ if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 $stagingDir = Join-Path $env:TEMP ("cws-stage-" + [Guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $stagingDir -Force | Out-Null
 
-$excludePatterns = @("*.ps1", "icon-source.png", "promo-source.png", "release", ".git", ".gitignore", "node_modules", "*.md", "test-extension.js", "package*.json")
+$excludePatterns = @("*.ps1", "*.py", "*.md", "icon-source.png", "promo-source.png", "release", ".*", "node_modules", "beta-notebook", "OldVersions", "tests", "skills", "store-assets", "test-extension.js", "validate-submission.js", "design-mockups.html", "screenshot1.png", "package*.json")
 Get-ChildItem -Path $resolvedExtDir -Exclude $excludePatterns | Copy-Item -Destination $stagingDir -Recurse -Force
+# Keep only the four manifest icons in the staged copy (source and working files are untouched)
+Get-ChildItem -Path (Join-Path $stagingDir "icons") -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -notin @("icon-16.png", "icon-32.png", "icon-48.png", "icon-128.png") } |
+    Remove-Item -Force
 
-[System.IO.Compression.ZipFile]::CreateFromDirectory($stagingDir, $zipPath)
+# Write entries with forward slashes (Windows backslashes are not valid in zip entry names)
+$zipArchive = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+    Get-ChildItem -Path $stagingDir -Recurse -File | ForEach-Object {
+        $entryName = $_.FullName.Substring($stagingDir.Length).TrimStart('\', '/') -replace '\\', '/'
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zipArchive, $_.FullName, $entryName, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
+} finally {
+    $zipArchive.Dispose()
+}
 Remove-Item $stagingDir -Recurse -Force
 
 Write-Host "4. Packaged Chrome Web Store upload zip: $zipPath" -ForegroundColor Cyan

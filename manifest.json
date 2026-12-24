@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Just Give Me The Recipe",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "version_name": "1.2.7",
   "description": "A recipe-first notebook workspace for reading, saving, customizing, and printing recipes.",
   "permissions": [
