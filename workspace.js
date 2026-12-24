@@ -9,6 +9,14 @@ const FORMAT_CONFIG = {
     maxHeight: 1052,
     pageCss: "@media print { @page { size: letter portrait; margin: 0.25in 0.3in; } }"
   },
+  "size-3x5": {
+    label: '3x5 Index Card (5" x 3")',
+    maxFs: 12,
+    minFs: 8,
+    multiFs: 9,
+    hardMinFs: 7,
+    pageCss: "@media print { @page { size: 5in 3in; margin: 0; } }"
+  },
   "size-4x6": {
     label: '4x6 Index Card (6" x 4")',
     maxFs: 13,
@@ -67,11 +75,9 @@ function setUnitMode(mode, shouldRender) {
   const selectedMode = UNIT_MODES.find((option) => option.value === mode) || UNIT_MODES[0];
   currentUnitMode = selectedMode.value;
   el("measurementModeSelect").value = selectedMode.value;
-  el("unitCycleBtn").textContent = `${selectedMode.label}  ›`;
-  el("unitCycleBtn").setAttribute(
-    "aria-label",
-    `Change measurement view; current view ${selectedMode.label}`
-  );
+  document.querySelectorAll("[data-mode]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.mode === selectedMode.value));
+  });
   el("unitConversionNote").textContent = selectedMode.value === "original"
     ? "Unrecognized units and ingredients stay as written."
     : "Volume-to-weight conversions use ingredient-specific estimates; unsupported lines stay as written.";
@@ -86,7 +92,7 @@ function renderSavedRecipes() {
   placeholder.value = "";
   placeholder.textContent = savedRecipes.length
     ? "Open a saved recipe..."
-    : "Virtual Recipe Box (no saved recipes)";
+    : "No saved recipes yet";
   select.appendChild(placeholder);
   savedRecipes.forEach((recipe) => {
     const option = document.createElement("option");
@@ -670,6 +676,7 @@ function performRenderAndFit() {
     "size-letter": "8.5in",
     "size-4x6": "6in",
     "size-5x7": "5in",
+    "size-3x5": "5in",
     "size-phone": "840px"
   };
   el("previewToolbar").style.width = `min(100%, ${previewWidths[fmt] || previewWidths["size-letter"]})`;
@@ -751,6 +758,7 @@ function performRenderAndFit() {
 }
 
 function renderAndFit() {
+  updateLookLabels();
   if (debounceTimer) {
     clearTimeout(debounceTimer);
     debounceTimer = null;
@@ -964,33 +972,36 @@ function parsePastedRecipe(rawText) {
 el("sampleBtn").addEventListener("click", loadSampleTortilla);
 el("saveRecipeBtn").addEventListener("click", saveCurrentRecipe);
 el("saveRecipePreviewBtn").addEventListener("click", saveCurrentRecipe);
-el("formatCycleBtn").addEventListener("click", () => {
-  const formats = [
-    { value: "size-phone", label: "Phone Mode" },
-    { value: "size-4x6", label: "4×6 Card" },
-    { value: "size-5x7", label: "5×7 Card" },
-    { value: "size-letter", label: "8×11 Page" }
-  ];
-  const currentIndex = formats.findIndex((format) => format.value === el("formatSelect").value);
-  const next = formats[(currentIndex + 1) % formats.length];
-  el("formatSelect").value = next.value;
-  el("formatCycleBtn").textContent = `${next.label}  ›`;
-  el("formatCycleBtn").setAttribute("aria-label", `Switch format; current format ${next.label}`);
-  renderAndFit();
+document.querySelectorAll("[data-format]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    el("formatSelect").value = btn.dataset.format;
+    document.querySelectorAll("[data-format]").forEach((other) => {
+      other.setAttribute("aria-pressed", String(other === btn));
+    });
+    renderAndFit();
+  });
 });
-el("unitCycleBtn").addEventListener("click", () => {
-  const currentIndex = UNIT_MODES.findIndex((mode) => mode.value === currentUnitMode);
-  const next = UNIT_MODES[(currentIndex + 1) % UNIT_MODES.length];
-  setUnitMode(next.value, true);
+document.querySelectorAll("[data-mode]").forEach((btn) => {
+  btn.addEventListener("click", () => setUnitMode(btn.dataset.mode, true));
 });
 el("measurementModeSelect").addEventListener("change", (event) => {
   setUnitMode(event.target.value, true);
 });
-el("customizeBtn").addEventListener("click", () => {
-  const panel = el("customizePanel");
-  const isOpen = panel.classList.toggle("is-open");
-  el("customizeBtn").setAttribute("aria-expanded", String(isOpen));
+// Theme and font buttons both open the same customize panel.
+["themeNameBtn", "fontNameBtn"].forEach((id) => {
+  el(id).addEventListener("click", () => {
+    const isOpen = el("customizePanel").classList.toggle("is-open");
+    ["themeNameBtn", "fontNameBtn"].forEach((otherId) => {
+      el(otherId).setAttribute("aria-expanded", String(isOpen));
+    });
+  });
 });
+function updateLookLabels() {
+  const themeText = el("themeSelect").selectedOptions[0]?.textContent || "";
+  const fontText = el("fontSelect").selectedOptions[0]?.textContent || "";
+  el("themeNameBtn").textContent = `Theme: ${themeText} ›`;
+  el("fontNameBtn").textContent = `Font: ${fontText} ›`;
+}
 el("savedRecipeSelect").addEventListener("change", (event) => {
   const recipe = savedRecipes.find((saved) => saved.id === event.target.value);
   updateSavedRecipeActions();
@@ -1115,7 +1126,7 @@ el("saveDefaultBtn").addEventListener("click", () => {
     btn.textContent = "Saved ✓";
     setRecipeBoxStatus("Default display settings saved.", false);
     setTimeout(() => {
-      btn.textContent = "Make default";
+      btn.textContent = "Make these my defaults";
     }, 1500);
   };
   if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {

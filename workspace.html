@@ -22,9 +22,9 @@
       display: flex;
       flex: 0 0 300px;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
       width: 300px;
-      padding: 22px 18px;
+      padding: 16px 18px;
       overflow-y: auto;
       color: #2a2622;
       background: #faf7f1;
@@ -37,9 +37,33 @@
       letter-spacing: .01em;
     }
     .brand-caption { margin: -7px 0 0; color: #7a6c57; font-size: 11px; }
-    .action-stack { display: grid; gap: 8px; }
+    .action-stack { display: grid; gap: 6px; }
+    .seg {
+      display: grid;
+      gap: 6px;
+    }
+    .seg-format { grid-template-columns: repeat(5, 1fr); }
+    .seg-measures { grid-template-columns: repeat(3, 1fr); }
+    .seg button {
+      min-height: 34px;
+      padding: 6px 4px;
+      border: 1px solid #dcd2bf;
+      border-radius: 8px;
+      color: #2a2622;
+      background: #fff;
+      font: 600 12px "Segoe UI", system-ui, sans-serif;
+      text-align: center;
+      cursor: pointer;
+    }
+    .seg button:hover:not([aria-pressed="true"]) { background: #f4efe4; }
+    .seg button[aria-pressed="true"] {
+      color: #fff;
+      background: #2a2622;
+      border-color: #2a2622;
+    }
+    .look-btn { min-height: 36px; font-weight: 500; }
     .unit-view-label, .group-label {
-      margin: 6px 2px -2px;
+      margin: 4px 2px -2px;
       color: #7a6c57;
       font-size: 11px;
       font-weight: 700;
@@ -48,8 +72,8 @@
     }
     .side-action {
       width: 100%;
-      min-height: 42px;
-      padding: 9px 12px;
+      min-height: 38px;
+      padding: 8px 12px;
       border: 1px solid #dcd2bf;
       border-radius: 10px;
       color: #2a2622;
@@ -253,7 +277,6 @@
       border: 1px solid var(--border);
       color: var(--ink);
       background-color: var(--card-bg);
-      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(117, 83, 52, .11) 28px);
       box-shadow: 0 8px 24px #44342024;
       font-family: var(--card-font);
     }
@@ -305,8 +328,8 @@
     .size-phone {
       width: min(100%, 840px);
       min-height: calc(100vh - 94px);
-      padding: 30px 36px;
-      border-radius: 8px;
+      padding: 44px 50px;
+      border-radius: 10px;
       --base-fs: 20px;
       --item-gap: 7px;
       --line-h: 1.55;
@@ -324,6 +347,8 @@
     .size-3x5 .card-header, .size-4x6 .card-header, .size-5x7 .card-header { margin-bottom: 6px; }
     .card-title-wrap { flex: 1; min-width: 0; }
     .card-title { margin: 0; color: var(--accent); font-size: 1.42em; line-height: 1.12; }
+    .size-phone .card-title { font-size: 1.7em; }
+    .size-phone .card-header { margin-bottom: 18px; padding-bottom: 12px; }
     .card-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; color: var(--muted-ink); font-size: .84em; }
     .card-page-badge { padding-top: 2px; color: var(--accent); font-size: .78em; font-weight: 700; white-space: nowrap; }
     .card-body { display: grid; flex: 1; grid-template-columns: minmax(0, 33fr) minmax(0, 67fr); gap: 16px; }
@@ -375,9 +400,16 @@
 
     <div class="action-stack">
       <div class="group-label">Format</div>
-      <button class="side-action" id="formatCycleBtn" type="button" aria-label="Switch format; current format Phone Mode">Phone Mode&nbsp; ›</button>
-      <button class="side-action" id="saveRecipeBtn" type="button" title="Save in Virtual Recipe Box" aria-label="Save in Virtual Recipe Box">★ Save to Recipe Box</button>
+      <div class="seg seg-format" role="group" aria-label="Page format">
+        <button type="button" data-format="size-phone" aria-pressed="true">Phone</button>
+        <button type="button" data-format="size-3x5" aria-pressed="false">3×5</button>
+        <button type="button" data-format="size-4x6" aria-pressed="false">4×6</button>
+        <button type="button" data-format="size-5x7" aria-pressed="false">5×7</button>
+        <button type="button" data-format="size-letter" aria-pressed="false">8½×11</button>
+      </div>
+
       <div class="group-label">Recipe box</div>
+      <button class="side-action primary" id="saveRecipeBtn" type="button" title="Save in Virtual Recipe Box" aria-label="Save in Virtual Recipe Box">★ Save this recipe</button>
       <div class="recipe-box">
         <select id="savedRecipeSelect" aria-label="Open a recipe from the recipe box">
           <option value="">Open a saved recipe…</option>
@@ -388,8 +420,10 @@
         </div>
         <div class="recipe-box-status" id="recipeBoxStatus" role="status" aria-live="polite"></div>
       </div>
+
       <div class="group-label">Look</div>
-      <button class="side-action" id="customizeBtn" type="button" aria-expanded="false">Customize</button>
+      <button class="side-action look-btn" id="themeNameBtn" type="button" aria-expanded="false" aria-controls="customizePanel">Theme: Soft Oat ›</button>
+      <button class="side-action look-btn" id="fontNameBtn" type="button" aria-expanded="false" aria-controls="customizePanel">Font: Classic Serif ›</button>
       <section class="customize-panel" id="customizePanel" aria-label="Customize recipe card">
         <div>
           <label for="fontSelect">Font</label>
@@ -427,14 +461,19 @@
             <option value="volume">Volume (US)</option>
           </select>
         </div>
-        <button id="saveDefaultBtn" type="button">Make default</button>
+        <button id="saveDefaultBtn" type="button">Make these my defaults</button>
       </section>
-      <div class="group-label">Output</div>
+
+      <div class="group-label">Measures</div>
+      <div class="seg seg-measures" role="group" aria-label="Measures">
+        <button type="button" data-mode="original" aria-pressed="true">As written</button>
+        <button type="button" data-mode="weight" aria-pressed="false">Grams</button>
+        <button type="button" data-mode="volume" aria-pressed="false">US volume</button>
+      </div>
+      <div class="unit-conversion-note" id="unitConversionNote">Unrecognized units and ingredients stay as written.</div>
+
       <button class="side-action" id="printBtn" type="button">Print</button>
       <button class="side-action" id="shareBtn" type="button">Share</button>
-      <div class="unit-view-label">Showing measures as:</div>
-      <button class="side-action" id="unitCycleBtn" type="button" aria-label="Change measurement view; current view As Written">As Written&nbsp; ›</button>
-      <div class="unit-conversion-note" id="unitConversionNote">Unrecognized units and ingredients stay as written.</div>
     </div>
 
     <details class="conversion-tool">
@@ -540,6 +579,7 @@
 
     <select id="formatSelect" aria-hidden="true" tabindex="-1">
       <option value="size-phone" selected>Phone Mode</option>
+      <option value="size-3x5">3×5</option>
       <option value="size-4x6">4×6</option>
       <option value="size-5x7">5×7</option>
       <option value="size-letter">8×11</option>
