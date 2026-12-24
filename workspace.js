@@ -9,21 +9,25 @@ const FORMAT_CONFIG = {
     maxHeight: 1052,
     pageCss: "@media print { @page { size: letter portrait; margin: 0.25in 0.3in; } }"
   },
+  // Index cards are landscape at true size. Text size is fixed too: a recipe that
+  // runs over continues on another full-size card instead of shrinking.
+  "size-3x5": {
+    label: '3x5 Index Card (5" x 3")',
+    width: "5in",
+    cardFs: 12,
+    pageCss: "@media print { @page { size: 5in 3in; margin: 0; } }"
+  },
   "size-4x6": {
     label: '4x6 Index Card (6" x 4")',
-    maxFs: 13,
-    minFs: 10,
-    multiFs: 10.5,
-    hardMinFs: 7.5,
+    width: "6in",
+    cardFs: 12,
     pageCss: "@media print { @page { size: 6in 4in; margin: 0; } }"
   },
   "size-5x7": {
-    label: '5x7 Card (5" x 7")',
-    maxFs: 17,
-    minFs: 12,
-    multiFs: 13,
-    hardMinFs: 9,
-    pageCss: "@media print { @page { size: 5in 7in; margin: 0; } }"
+    label: '5x7 Card (7" x 5")',
+    width: "7in",
+    cardFs: 14,
+    pageCss: "@media print { @page { size: 7in 5in; margin: 0; } }"
   },
   "size-phone": {
     label: "Phone Cook View (390px)",
@@ -67,11 +71,9 @@ function setUnitMode(mode, shouldRender) {
   const selectedMode = UNIT_MODES.find((option) => option.value === mode) || UNIT_MODES[0];
   currentUnitMode = selectedMode.value;
   el("measurementModeSelect").value = selectedMode.value;
-  el("unitCycleBtn").textContent = `${selectedMode.label}  ›`;
-  el("unitCycleBtn").setAttribute(
-    "aria-label",
-    `Change measurement view; current view ${selectedMode.label}`
-  );
+  document.querySelectorAll("[data-mode]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.mode === selectedMode.value));
+  });
   el("unitConversionNote").textContent = selectedMode.value === "original"
     ? "Unrecognized units and ingredients stay as written."
     : "Volume-to-weight conversions use ingredient-specific estimates; unsupported lines stay as written.";
@@ -86,7 +88,7 @@ function renderSavedRecipes() {
   placeholder.value = "";
   placeholder.textContent = savedRecipes.length
     ? "Open a saved recipe..."
-    : "Virtual Recipe Box (no saved recipes)";
+    : "No saved recipes yet";
   select.appendChild(placeholder);
   savedRecipes.forEach((recipe) => {
     const option = document.createElement("option");
@@ -367,12 +369,15 @@ function getRecipeData() {
   };
 }
 
-function makeStepElement(line) {
+// Subheads are <li> elements too, so the browser would count them as steps.
+// Numbered steps get an explicit value so the count skips subheads.
+function makeStepElement(line, stepNumber) {
   const li = document.createElement("li");
   if (line.startsWith("**") && line.endsWith("**") && line.length > 4) {
     li.className = "step-subhead";
     li.textContent = line.slice(2, -2).trim();
   } else {
+    li.value = stepNumber;
     li.textContent = line.replace(/^\d+[.)]\s*/, "");
   }
   return li;
@@ -437,12 +442,6 @@ function applyTypography(card, sizePx, fmt) {
     const gap = sizePx >= 14.5 ? 6 : sizePx >= 12 ? 4 : 2;
     card.style.setProperty("--line-h", String(lineH));
     card.style.setProperty("--item-gap", `${gap}px`);
-  } else if (fmt === "size-4x6") {
-    card.style.setProperty("--line-h", sizePx >= 11 ? "1.32" : sizePx >= 9.5 ? "1.26" : "1.2");
-    card.style.setProperty("--item-gap", sizePx >= 11 ? "3px" : sizePx >= 9.5 ? "2px" : "1px");
-  } else if (fmt === "size-5x7") {
-    card.style.setProperty("--line-h", sizePx >= 14 ? "1.42" : sizePx >= 11 ? "1.34" : "1.24");
-    card.style.setProperty("--item-gap", sizePx >= 14 ? "4px" : sizePx >= 11 ? "3px" : "2px");
   }
 }
 
@@ -470,8 +469,11 @@ function buildFullSingleCard(data, fmt, theme, font) {
 
   if (data.steps.length > 0) {
     const stepSec = addSection(body, "Instructions", "ol", "step-list", 1);
+    let stepNumber = 1;
     data.steps.forEach((line) => {
-      stepSec.list.appendChild(makeStepElement(line));
+      const isSubhead = line.startsWith("**") && line.endsWith("**") && line.length > 4;
+      stepSec.list.appendChild(makeStepElement(line, stepNumber));
+      if (!isSubhead) stepNumber++;
     });
   } else {
     body.classList.add("single-col");
@@ -491,154 +493,146 @@ function cardOverflows(card) {
   return card.scrollHeight > card.clientHeight + 1;
 }
 
-function buildPaginatedIndexCards(data, fmt, theme, font, fontSize, hardMinFs) {
-  const container = el("cardContainer");
-  container.innerHTML = "";
+// Longest start of the item's text that still fits on the card, cut at a space when possible.
+function fitTextPrefix(li, text, fits) {
+  let lo = 0;
+  let hi = text.length;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    li.textContent = text.slice(0, mid);
+    if (fits()) lo = mid;
+    else hi = mid - 1;
+  }
+  if (lo === text.length) return lo;
+  const lastSpace = text.lastIndexOf(" ", lo);
+  return lastSpace > 0 ? lastSpace : lo;
+}
 
+function buildIndexCards(data, fmt, theme, font) {
+  const container = el("cardContainer");
+  container.replaceChildren();
   const metaStr = buildMetaString(data);
   const cards = [];
 
-  function spawnCard(isFirst, singleCol) {
+  function spawnCard(singleCol) {
+    const isFirst = cards.length === 0;
     const title = isFirst ? data.title : `${data.title} (cont.)`;
     const shell = createCardShell(fmt, theme, font, title, isFirst ? metaStr : "", singleCol);
-    applyTypography(shell.card, fontSize, fmt);
+    if (!isFirst) shell.card.classList.add("is-continued");
+    // Reserve room for the page badge while fitting; the real text is set at the end.
+    shell.badge.textContent = "Card 10 of 10";
     container.appendChild(shell.card);
     cards.push(shell);
     return shell;
   }
 
-  let active = spawnCard(true, data.ingredients.length === 0 || data.steps.length === 0);
-  let ingSec = null;
+  // Flow items through the cards from the first one, adding full-size cards as needed.
+  function placeItems(items, heading, listTag, className, newCardSingleCol, startAt) {
+    let index = startAt;
+    let shell = cards[index] || spawnCard(newCardSingleCol);
+    let section = addSection(shell.body, heading, listTag, className);
+    let isContinued = false;
+    let cardIsFresh = shell.body.children.length === 1 && index > 0;
 
-  // 1. Place ingredients without creating empty Instructions sections
-  if (data.ingredients.length > 0) {
-    ingSec = addSection(active.body, "Ingredients", "ul", "ing-list");
+    const nextCard = () => {
+      if (section.list.children.length === 0) section.col.remove();
+      else isContinued = true;
+      index += 1;
+      shell = cards[index] || spawnCard(newCardSingleCol);
+      section = addSection(
+        shell.body, isContinued ? `${heading} (cont.)` : heading, listTag, className
+      );
+      cardIsFresh = shell.body.children.length === 1;
+    };
+    const fits = () => !cardOverflows(shell.card);
 
-    for (let i = 0; i < data.ingredients.length; i++) {
+    items.forEach((li) => {
+      section.list.appendChild(li);
+      while (!fits()) {
+        const previous = li.previousElementSibling;
+        const isSubhead = (node) => Boolean(node) && node.classList.contains("step-subhead");
+        const hasEarlierItem = previous && !(isSubhead(previous) && !previous.previousElementSibling);
+
+        if (hasEarlierItem) {
+          // Move the whole item on, together with a subhead that would be left behind.
+          li.remove();
+          if (isSubhead(previous)) previous.remove();
+          nextCard();
+          if (isSubhead(previous)) section.list.appendChild(previous);
+          section.list.appendChild(li);
+          continue;
+        }
+
+        // The item alone is too long for this card, so split its text across cards.
+        const text = li.textContent;
+        let cut = fitTextPrefix(li, text, fits);
+        if (cut === 0 && !cardIsFresh) {
+          li.textContent = text;
+          const moved = Array.from(section.list.children);
+          moved.forEach((node) => node.remove());
+          nextCard();
+          moved.forEach((node) => section.list.appendChild(node));
+          continue;
+        }
+        cut = Math.max(cut, 1);
+        li.textContent = text.slice(0, cut).trim();
+        const rest = document.createElement("li");
+        rest.className = isSubhead(li) ? "step-subhead" : "item-cont";
+        rest.textContent = text.slice(cut).trim();
+        if (!rest.textContent) break;
+        nextCard();
+        section.list.appendChild(rest);
+        li = rest;
+      }
+    });
+  }
+
+  const hasSteps = data.steps.length > 0;
+  const hasIngredients = data.ingredients.length > 0;
+  spawnCard(!(hasSteps && hasIngredients));
+
+  if (hasIngredients) {
+    const items = data.ingredients.map((line) => {
       const li = document.createElement("li");
-      li.textContent = data.ingredients[i];
-      ingSec.list.appendChild(li);
-
-      if (cardOverflows(active.card)) {
-        // If ingredients overflow the narrow left column, expand this card to full-width single-col first
-        if (!active.body.classList.contains("single-col")) {
-          active.body.classList.add("single-col");
-        }
-        if (cardOverflows(active.card) && ingSec.list.children.length > 1) {
-          ingSec.list.removeChild(li);
-          active = spawnCard(false, data.steps.length === 0);
-          ingSec = addSection(active.body, "Ingredients (cont.)", "ul", "ing-list");
-          ingSec.list.appendChild(li);
-        }
-      }
-    }
+      li.textContent = line;
+      return li;
+    });
+    placeItems(items, "Ingredients", "ul", "ing-list", !hasSteps, 0);
   }
 
-  // 2. Lazily create and place instructions with preserved numbering
-  if (data.steps.length > 0) {
-    let stepSec = null;
-    if (active.body.children.length === 0) {
-      active.body.classList.add("single-col");
-      stepSec = addSection(active.body, "Instructions", "ol", "step-list", 1);
-    } else if (!active.body.classList.contains("single-col")) {
-      // Active card has ingredients in the left column; place instructions in the right column
-      stepSec = addSection(active.body, "Instructions", "ol", "step-list", 1);
-    } else {
-      // Active card is already full-width single-col from ingredients; try stacking below or spawn new card
-      stepSec = addSection(active.body, "Instructions", "ol", "step-list", 1);
-      if (cardOverflows(active.card)) {
-        active.body.removeChild(stepSec.col);
-        active = spawnCard(false, true);
-        stepSec = addSection(active.body, "Instructions", "ol", "step-list", 1);
-      }
-    }
-
+  if (hasSteps) {
     let stepNumber = 1;
-    for (let i = 0; i < data.steps.length; i++) {
-      const rawLine = data.steps[i];
-      const isSubhead = rawLine.startsWith("**") && rawLine.endsWith("**") && rawLine.length > 4;
-      const li = makeStepElement(rawLine);
-      stepSec.list.appendChild(li);
-
-      if (cardOverflows(active.card)) {
-        const canSpill =
-          stepSec.list.children.length > 1 ||
-          active.body.children.length > 1;
-
-        if (canSpill) {
-          stepSec.list.removeChild(li);
-
-          // Avoid leaving an orphaned subhead at the bottom of the previous card
-          let carriedSubhead = null;
-          const lastRemaining = stepSec.list.lastElementChild;
-          if (
-            lastRemaining &&
-            lastRemaining.classList.contains("step-subhead") &&
-            stepSec.list.children.length > 1
-          ) {
-            carriedSubhead = lastRemaining;
-            stepSec.list.removeChild(carriedSubhead);
-          }
-
-          if (stepSec.list.children.length === 0 && active.body.children.length > 1) {
-            active.body.removeChild(stepSec.col);
-            active.body.classList.add("single-col");
-          }
-
-          active = spawnCard(false, true);
-          const heading = stepNumber === 1 ? "Instructions" : "Instructions (cont.)";
-          stepSec = addSection(active.body, heading, "ol", "step-list", stepNumber);
-          if (carriedSubhead) stepSec.list.appendChild(carriedSubhead);
-          stepSec.list.appendChild(li);
-        }
-      }
-
-      if (!isSubhead) {
-        stepNumber++;
-      }
-    }
+    const items = data.steps.map((line) => {
+      const li = makeStepElement(line, stepNumber);
+      if (!li.classList.contains("step-subhead")) stepNumber += 1;
+      return li;
+    });
+    placeItems(items, "Instructions", "ol", "step-list", true, 0);
   }
 
-  // 3. Place Notes / Nutrition
+  // A card left with one section uses its full width.
+  cards.forEach((shell) => {
+    if (shell.body.children.length < 2) shell.body.classList.add("single-col");
+  });
+
   if (data.notes) {
+    const last = cards[cards.length - 1];
     const footer = document.createElement("div");
     footer.className = "card-footer";
     footer.textContent = data.notes;
-    active.card.appendChild(footer);
-
-    if (cardOverflows(active.card)) {
-      active.card.removeChild(footer);
-      active = spawnCard(false, true);
-      const noteSec = addSection(active.body, "Notes & Nutrition", "ul", "ing-list");
+    last.card.appendChild(footer);
+    if (cardOverflows(last.card)) {
+      footer.remove();
       const li = document.createElement("li");
       li.textContent = data.notes;
-      noteSec.list.appendChild(li);
+      placeItems([li], "Notes & Nutrition", "ul", "ing-list", true, cards.length);
     }
   }
 
-  // 4. Guard against any single oversized item clipping on its dedicated card
-  let hasExpandedCard = false;
-  let minUsedFs = fontSize;
   cards.forEach((shell, idx) => {
-    shell.badge.textContent = `Card ${idx + 1} of ${cards.length}`;
-    if (cardOverflows(shell.card)) {
-      const shrunk = findBestFontSize(hardMinFs, fontSize - 0.5, (s) => {
-        applyTypography(shell.card, s, fmt);
-        return !cardOverflows(shell.card);
-      });
-      if (shrunk !== null) {
-        applyTypography(shell.card, shrunk, fmt);
-        if (shrunk < minUsedFs) minUsedFs = shrunk;
-      } else {
-        applyTypography(shell.card, hardMinFs, fmt);
-        shell.card.classList.add("allow-overflow");
-        minUsedFs = hardMinFs;
-        hasExpandedCard = true;
-      }
-    }
+    shell.badge.textContent = cards.length > 1 ? `Card ${idx + 1} of ${cards.length}` : "";
   });
-
-  return { totalCards: cards.length, hasExpandedCard, minUsedFs };
+  return cards.length;
 }
 
 function setReadout(text, isWarning) {
@@ -662,11 +656,9 @@ function performRenderAndFit() {
   const sandbox = el("measureSandbox") || container;
   const previewWidths = {
     "size-letter": "8.5in",
-    "size-4x6": "6in",
-    "size-5x7": "5in",
     "size-phone": "840px"
   };
-  el("previewToolbar").style.width = `min(100%, ${previewWidths[fmt] || previewWidths["size-letter"]})`;
+  el("previewToolbar").style.width = `min(100%, ${cfg.width || previewWidths[fmt] || previewWidths["size-letter"]})`;
 
   updatePrintPageRule(fmt);
 
@@ -710,41 +702,13 @@ function performRenderAndFit() {
     return;
   }
 
-  // Fixed-size cards: fit a single card when possible, then paginate overflow.
-  const singleCard = buildFullSingleCard(data, fmt, theme, font);
-  sandbox.replaceChildren(singleCard);
-
-  const fitSize = findBestFontSize(cfg.minFs, cfg.maxFs, (s) => {
-    applyTypography(singleCard, s, fmt);
-    return !cardOverflows(singleCard);
-  });
-
-  if (fitSize !== null) {
-    applyTypography(singleCard, fitSize, fmt);
-    singleCard.querySelector(".card-page-badge").textContent = "";
-    container.replaceChildren(singleCard);
-    sandbox.innerHTML = "";
-    setReadout(`Format: ${cfg.label}  |  1 Card  |  Font: ${fitSize}px`, false);
-  } else {
-    sandbox.innerHTML = "";
-    const { totalCards, hasExpandedCard, minUsedFs } = buildPaginatedIndexCards(
-      data,
-      fmt,
-      theme,
-      font,
-      cfg.multiFs,
-      cfg.hardMinFs
-    );
-    const fsLabel = minUsedFs < cfg.multiFs ? `${minUsedFs}–${cfg.multiFs}px` : `${cfg.multiFs}px`;
-    const warnSuffix = hasExpandedCard ? "  |  Long item expanded (no clipping)" : "";
-    setReadout(
-      `Format: ${cfg.label}  |  ${totalCards} Cards (Auto-Split)  |  Font: ${fsLabel}${warnSuffix}`,
-      hasExpandedCard
-    );
-  }
+  const totalCards = buildIndexCards(data, fmt, theme, font);
+  const cardLabel = totalCards === 1 ? "1 Card" : `${totalCards} Cards`;
+  setReadout(`Format: ${cfg.label}  |  ${cardLabel}  |  Font: ${cfg.cardFs}px`, false);
 }
 
 function renderAndFit() {
+  updateLookLabels();
   if (debounceTimer) {
     clearTimeout(debounceTimer);
     debounceTimer = null;
@@ -958,33 +922,36 @@ function parsePastedRecipe(rawText) {
 el("sampleBtn").addEventListener("click", loadSampleTortilla);
 el("saveRecipeBtn").addEventListener("click", saveCurrentRecipe);
 el("saveRecipePreviewBtn").addEventListener("click", saveCurrentRecipe);
-el("formatCycleBtn").addEventListener("click", () => {
-  const formats = [
-    { value: "size-phone", label: "Phone Mode" },
-    { value: "size-4x6", label: "4×6 Card" },
-    { value: "size-5x7", label: "5×7 Card" },
-    { value: "size-letter", label: "8×11 Page" }
-  ];
-  const currentIndex = formats.findIndex((format) => format.value === el("formatSelect").value);
-  const next = formats[(currentIndex + 1) % formats.length];
-  el("formatSelect").value = next.value;
-  el("formatCycleBtn").textContent = `${next.label}  ›`;
-  el("formatCycleBtn").setAttribute("aria-label", `Switch format; current format ${next.label}`);
-  renderAndFit();
+document.querySelectorAll("[data-format]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    el("formatSelect").value = btn.dataset.format;
+    document.querySelectorAll("[data-format]").forEach((other) => {
+      other.setAttribute("aria-pressed", String(other === btn));
+    });
+    renderAndFit();
+  });
 });
-el("unitCycleBtn").addEventListener("click", () => {
-  const currentIndex = UNIT_MODES.findIndex((mode) => mode.value === currentUnitMode);
-  const next = UNIT_MODES[(currentIndex + 1) % UNIT_MODES.length];
-  setUnitMode(next.value, true);
+document.querySelectorAll("[data-mode]").forEach((btn) => {
+  btn.addEventListener("click", () => setUnitMode(btn.dataset.mode, true));
 });
 el("measurementModeSelect").addEventListener("change", (event) => {
   setUnitMode(event.target.value, true);
 });
-el("customizeBtn").addEventListener("click", () => {
-  const panel = el("customizePanel");
-  const isOpen = panel.classList.toggle("is-open");
-  el("customizeBtn").setAttribute("aria-expanded", String(isOpen));
+// Theme and font buttons both open the same customize panel.
+["themeNameBtn", "fontNameBtn"].forEach((id) => {
+  el(id).addEventListener("click", () => {
+    const isOpen = el("customizePanel").classList.toggle("is-open");
+    ["themeNameBtn", "fontNameBtn"].forEach((otherId) => {
+      el(otherId).setAttribute("aria-expanded", String(isOpen));
+    });
+  });
 });
+function updateLookLabels() {
+  const themeText = el("themeSelect").selectedOptions[0]?.textContent || "";
+  const fontText = el("fontSelect").selectedOptions[0]?.textContent || "";
+  el("themeNameBtn").textContent = `Theme: ${themeText} ›`;
+  el("fontNameBtn").textContent = `Font: ${fontText} ›`;
+}
 el("savedRecipeSelect").addEventListener("change", (event) => {
   const recipe = savedRecipes.find((saved) => saved.id === event.target.value);
   updateSavedRecipeActions();
@@ -1003,6 +970,13 @@ el("shareBtn").addEventListener("click", async () => {
     return;
   }
   const recipe = getRecipeData();
+  let stepNumber = 1;
+  const stepLines = recipe.steps.map((step) => {
+    const li = makeStepElement(step, stepNumber);
+    if (li.classList.contains("step-subhead")) return li.textContent;
+    stepNumber += 1;
+    return `${li.value}. ${li.textContent}`;
+  });
   const recipeText = [
     recipe.title,
     recipe.times,
@@ -1012,7 +986,7 @@ el("shareBtn").addEventListener("click", async () => {
     ...recipe.ingredients.map((item) => `• ${item}`),
     "",
     "Instructions:",
-    ...recipe.steps.map((step, index) => `${index + 1}. ${step}`),
+    ...stepLines,
     recipe.notes ? `\nNotes: ${recipe.notes}` : ""
   ].filter(Boolean).join("\n");
   try {
@@ -1109,7 +1083,7 @@ el("saveDefaultBtn").addEventListener("click", () => {
     btn.textContent = "Saved ✓";
     setRecipeBoxStatus("Default display settings saved.", false);
     setTimeout(() => {
-      btn.textContent = "Make default";
+      btn.textContent = "Make these my defaults";
     }, 1500);
   };
   if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
