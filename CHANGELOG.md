@@ -2,7 +2,7 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
-## [Unreleased]
+## [1.2.9] - 2026-12-24
 
 ### Added
 - Added the 3x5 card to the format choices.
@@ -10,6 +10,7 @@ All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) wil
 ### Changed
 - 3x5, 4x6, and 5x7 cards are now always landscape at true size (5x3, 6x4, and 7x5 inches) with a fixed text size. Longer recipes continue on more full-size cards instead of shrinking the text or stretching the card.
 - Redesigned the sidebar with side-by-side format and measure buttons, and gave recipe cards a plain background.
+- Replaced the store screenshots in `store-assets/` with ones that show the new design.
 
 ### Fixed
 - Fixed instruction numbering counting subheads as steps, on cards and in shared text.
