@@ -14,7 +14,7 @@ A Chrome Manifest V3 extension for **Chrome Browser on Windows and Mac** that tu
   - **8x11 Page / US Letter** (`8.5" x 11"`)
 - **Ingredient Unit Conversions**: Switch ingredients between **As Written**, **Weight (g)**, and **Volume (US)** using ingredient-specific density estimates.
 - **Color Themes & Dyslexia-Friendly Fonts**: Choose from 7 color themes (`Classic Cream`, `Editorial Clean`, `Soft Oat (Low-Glare)`, `Botanical Sage`, `Heirloom Terracotta`, `Midnight Kitchen`, `Ink-Saver Mono`) and 7 fonts, including bundled offline dyslexia-friendly fonts (**OpenDyslexic**, **Atkinson Hyperlegible**, **Lexend**, and **Verdana**) alongside standard serif/sans/slab options.
-- **Saved Default Theme & Font**: Click **Make these my defaults** to keep your preferred color theme, font, and measures across sessions.
+- **Saved Default Theme & Font**: Open **Settings** and click **Make these my defaults** to keep your preferred color theme, font, and measures across sessions.
 - **Virtual Recipe Box**: Save recipes in browser storage with **Save this recipe** or the star, then reopen them from the recipe list.
 - **Resume Where You Left Off**: The workspace opens the last recipe you edited, or loads the sample tortilla recipe if no recipe has been used yet.
 - **Phone-First Reading**: Phone Cook View is the default format when the workspace opens.

@@ -2,6 +2,12 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Theme, font, and default measures now sit under a **Settings** button. Theme choices are shown in their own colors, and font choices in their own font.
+- Format is now one button that steps through the formats and shows the current one.
+
 ## [1.2.9] - 2026-12-24
 
 ### Added
