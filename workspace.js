@@ -367,12 +367,15 @@ function getRecipeData() {
   };
 }
 
-function makeStepElement(line) {
+// Subheads are <li> elements too, so the browser would count them as steps.
+// Numbered steps get an explicit value so the count skips subheads.
+function makeStepElement(line, stepNumber) {
   const li = document.createElement("li");
   if (line.startsWith("**") && line.endsWith("**") && line.length > 4) {
     li.className = "step-subhead";
     li.textContent = line.slice(2, -2).trim();
   } else {
+    li.value = stepNumber;
     li.textContent = line.replace(/^\d+[.)]\s*/, "");
   }
   return li;
@@ -470,8 +473,11 @@ function buildFullSingleCard(data, fmt, theme, font) {
 
   if (data.steps.length > 0) {
     const stepSec = addSection(body, "Instructions", "ol", "step-list", 1);
+    let stepNumber = 1;
     data.steps.forEach((line) => {
-      stepSec.list.appendChild(makeStepElement(line));
+      const isSubhead = line.startsWith("**") && line.endsWith("**") && line.length > 4;
+      stepSec.list.appendChild(makeStepElement(line, stepNumber));
+      if (!isSubhead) stepNumber++;
     });
   } else {
     body.classList.add("single-col");
@@ -557,7 +563,7 @@ function buildPaginatedIndexCards(data, fmt, theme, font, fontSize, hardMinFs) {
     for (let i = 0; i < data.steps.length; i++) {
       const rawLine = data.steps[i];
       const isSubhead = rawLine.startsWith("**") && rawLine.endsWith("**") && rawLine.length > 4;
-      const li = makeStepElement(rawLine);
+      const li = makeStepElement(rawLine, stepNumber);
       stepSec.list.appendChild(li);
 
       if (cardOverflows(active.card)) {
