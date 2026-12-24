@@ -209,7 +209,7 @@ if (-not (Test-Path $manifestPath)) {
     $utf8NoBomNew = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($manifestPath, ($manifestObj | ConvertTo-Json -Depth 10), $utf8NoBomNew)
 } else {
-    # Edit only the top-level "version" value so the diff stays on the version line.
+    # Edit only the version values so the rest of the manifest keeps its formatting.
     # The icons block already exists in the committed manifest and is left as is.
     $manifestText = [System.IO.File]::ReadAllText($manifestPath)
     $versionPattern = '"version"\s*:\s*"([^"]*)"'
@@ -227,6 +227,9 @@ if (-not (Test-Path $manifestPath)) {
     }
 
     $manifestText = [regex]::new($versionPattern).Replace($manifestText, ('"version": "' + $newVersion + '"'), 1)
+    # Chrome displays version_name, so keep it in step. Custom labels such as "1.1.1-beta.1" are left alone.
+    $versionNamePattern = '"version_name"\s*:\s*"' + [regex]::Escape($currentVersion) + '"'
+    $manifestText = [regex]::new($versionNamePattern).Replace($manifestText, ('"version_name": "' + $newVersion + '"'), 1)
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($manifestPath, $manifestText, $utf8NoBom)
 }
