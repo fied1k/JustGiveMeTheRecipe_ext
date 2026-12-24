@@ -141,10 +141,39 @@ function writeSavedRecipes(onSaved) {
   }
 }
 
+// Apply a change to the latest stored list, not this tab's copy. Another
+// workspace tab may have saved, renamed or removed recipes since this tab
+// last read them, and writing back an old copy would erase that work.
+function updateSavedRecipes(mutate, onSaved) {
+  const apply = (latest) => {
+    savedRecipes = mutate(latest);
+    writeSavedRecipes(onSaved);
+  };
+  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+    chrome.storage.local.get("savedRecipes", (result) => {
+      if (chrome.runtime.lastError) {
+        setRecipeBoxStatus(chrome.runtime.lastError.message, true);
+        return;
+      }
+      apply(Array.isArray(result.savedRecipes) ? result.savedRecipes : []);
+    });
+    return;
+  }
+  let latest = [];
+  try {
+    const stored = localStorage.getItem("jgmtr_savedRecipes");
+    latest = stored ? JSON.parse(stored) : [];
+  } catch (error) {
+    latest = [];
+  }
+  apply(Array.isArray(latest) ? latest : []);
+}
+
 function saveCurrentRecipe() {
   const current = getRecipeData();
-  const existingIndex = savedRecipes.findIndex((saved) => saved.id === currentSavedRecipeId);
-  const existingId = existingIndex >= 0 ? currentSavedRecipeId : null;
+  const existingId = savedRecipes.some((saved) => saved.id === currentSavedRecipeId)
+    ? currentSavedRecipeId
+    : null;
   const normalizedTitle = current.title.trim().replace(/\s+/g, " ").toLowerCase();
   const duplicate = savedRecipes.find((saved) =>
     saved.id !== existingId &&
@@ -165,12 +194,15 @@ function saveCurrentRecipe() {
     notes: current.notes,
     rawPaste: el("rawPaste").value
   };
-  if (existingIndex >= 0) {
-    savedRecipes[existingIndex] = recipe;
-  } else {
-    savedRecipes.unshift(recipe);
-  }
-  writeSavedRecipes(() => {
+  updateSavedRecipes((list) => {
+    const index = existingId ? list.findIndex((saved) => saved.id === existingId) : -1;
+    if (index >= 0) {
+      list[index] = recipe;
+    } else {
+      list.unshift(recipe);
+    }
+    return list;
+  }, () => {
     currentSavedRecipeId = recipe.id;
     renderSavedRecipes();
     el("savedRecipeSelect").value = recipe.id;
@@ -200,8 +232,11 @@ function renameSelectedSavedRecipe() {
     return;
   }
 
-  recipe.title = newTitle;
-  writeSavedRecipes(() => {
+  updateSavedRecipes((list) => {
+    const stored = list.find((saved) => saved.id === recipe.id);
+    if (stored) stored.title = newTitle;
+    return list;
+  }, () => {
     renderSavedRecipes();
     el("savedRecipeSelect").value = recipe.id;
     updateSavedRecipeActions();
@@ -217,9 +252,8 @@ function renameSelectedSavedRecipe() {
 function removeSelectedSavedRecipe() {
   const recipe = savedRecipes.find((saved) => saved.id === el("savedRecipeSelect").value);
   if (!recipe || !window.confirm(`Remove "${recipe.title}" from the Virtual Recipe Box?`)) return;
-  savedRecipes = savedRecipes.filter((saved) => saved.id !== recipe.id);
   if (currentSavedRecipeId === recipe.id) currentSavedRecipeId = null;
-  writeSavedRecipes(() => {
+  updateSavedRecipes((list) => list.filter((saved) => saved.id !== recipe.id), () => {
     renderSavedRecipes();
     setRecipeBoxStatus(`Removed "${recipe.title}" from the Virtual Recipe Box.`, false);
   });
@@ -1146,6 +1180,12 @@ function populateFromExtracted(recipe) {
 
 if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
   readSavedRecipes();
+  // Keep this tab's list in step with saves, renames and removals made in other workspace tabs.
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "local" || !changes.savedRecipes) return;
+    savedRecipes = Array.isArray(changes.savedRecipes.newValue) ? changes.savedRecipes.newValue : [];
+    renderSavedRecipes();
+  });
   const params = new URLSearchParams(window.location.search);
   const rid = params.get("rid");
   chrome.storage.local.get(null, (res) => {
