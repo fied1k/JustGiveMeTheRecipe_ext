@@ -36,9 +36,11 @@ A Chrome Manifest V3 extension for **Chrome Browser on Windows and Mac** that tu
 
 ## Installation
 
-### Load Unpacked Extension
+**[Now on Chrome Web Store!](https://chromewebstore.google.com/detail/just-give-me-the-recipe/phlfbibgkcihlbcaaponmhcpplmnejgi)**
 
-1. Open `chrome://extensions/` in Chrome.
-2. Enable **Developer mode** (top-right toggle).
-3. Click **Load unpacked** and select the `JustGiveMeTheRecipe` folder.
-4. Navigate to any recipe page and click the **Just Give Me The Recipe** toolbar icon.
+### ~~Load Unpacked Extension~~
+
+1. ~~Open `chrome://extensions/` in Chrome.~~
+2. ~~Enable **Developer mode** (top-right toggle).~~
+3. ~~Click **Load unpacked** and select the `JustGiveMeTheRecipe` folder.~~
+4. ~~Navigate to any recipe page and click the **Just Give Me The Recipe** toolbar icon.~~
