@@ -259,7 +259,7 @@
     .card-container {
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: safe center;
       gap: 16px;
       width: 100%;
     }
@@ -289,42 +289,40 @@
       --line-h: 1.42;
       font-size: var(--base-fs);
     }
-    .size-4x6 {
-      width: 6in;
-      height: 4in;
-      padding: .18in .22in;
-      --base-fs: 10.5px;
-      --item-gap: 3px;
-      --line-h: 1.36;
-      font-size: var(--base-fs);
-      overflow: hidden;
-    }
-    .size-5x7 {
-      width: 5in;
-      height: 7in;
-      padding: .25in;
-      --base-fs: 15px;
-      --item-gap: 4px;
-      --line-h: 1.4;
-      font-size: var(--base-fs);
-      overflow: hidden;
-    }
+    /* Index cards: landscape, true size, and never resized. Keep --base-fs in step with cardFs in workspace.js. */
+    .size-3x5, .size-4x6, .size-5x7 { overflow: hidden; font-size: var(--base-fs); }
     .size-3x5 {
       width: 5in;
       height: 3in;
-      padding: .14in .18in;
-      --base-fs: 9.5px;
-      --item-gap: 2.5px;
-      --line-h: 1.32;
-      font-size: var(--base-fs);
+      padding: .16in .2in;
+      --base-fs: 12px;
+      --item-gap: 2px;
+      --line-h: 1.28;
+    }
+    .size-4x6 {
+      width: 6in;
+      height: 4in;
+      padding: .2in .24in;
+      --base-fs: 12px;
+      --item-gap: 3px;
+      --line-h: 1.34;
+    }
+    .size-5x7 {
+      width: 7in;
+      height: 5in;
+      padding: .26in .3in;
+      --base-fs: 14px;
+      --item-gap: 4px;
+      --line-h: 1.38;
+    }
+    .size-3x5 .card-title, .size-4x6 .card-title, .size-5x7 .card-title,
+    .size-3x5 .card-meta, .size-4x6 .card-meta, .size-5x7 .card-meta {
+      display: -webkit-box;
       overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
     }
-    .size-4x6.allow-overflow, .size-3x5.allow-overflow, .size-5x7.allow-overflow {
-      height: auto;
-      min-height: 4in;
-      overflow: visible;
-    }
-    .size-5x7.allow-overflow { min-height: 7in; }
+    .card.is-continued .card-title { -webkit-line-clamp: 1; }
     .size-phone {
       width: min(100%, 840px);
       min-height: calc(100vh - 94px);
@@ -354,7 +352,7 @@
     .card-body { display: grid; flex: 1; grid-template-columns: minmax(0, 33fr) minmax(0, 67fr); gap: 16px; }
     .size-4x6 .card-body { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); gap: 12px; }
     .size-3x5 .card-body { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); gap: 10px; }
-    .size-5x7 .card-body, .size-phone .card-body, .card-body.single-col { grid-template-columns: 1fr; gap: 10px; }
+    .size-phone .card-body, .card-body.single-col { grid-template-columns: 1fr; gap: 10px; }
     .section-label {
       margin: 0 0 6px;
       padding-bottom: 3px;
@@ -366,8 +364,10 @@
     }
     .size-3x5 .section-label, .size-4x6 .section-label, .size-5x7 .section-label { margin-bottom: 4px; padding-bottom: 2px; }
     ul.ing-list, ol.step-list { margin: 0; padding-left: 1.2em; font-size: .96em; line-height: var(--line-h); }
-    ul.ing-list li, ol.step-list li { margin-bottom: var(--item-gap); }
-    .step-subhead { margin-top: 4px; margin-left: -1.2em; color: var(--accent); font-weight: 700; list-style: none; }
+    ul.ing-list li, ol.step-list li { margin-bottom: var(--item-gap); overflow-wrap: anywhere; }
+    li.item-cont { list-style: none; }
+    ol.step-list { padding-left: 1.6em; }
+    .step-subhead { margin-top: 4px; margin-left: -1.6em; color: var(--accent); font-weight: 700; list-style: none; }
     .card-footer { margin-top: 10px; padding-top: 7px; border-top: 1px solid var(--border); color: var(--muted-ink); font-size: .82em; line-height: 1.4; }
     @media print {
       body { display: block; height: auto; overflow: visible; background: #fff; }
@@ -376,10 +376,7 @@
       .card-container { display: block; }
       .card { box-shadow: none; break-inside: avoid; page-break-inside: avoid; }
       .card.size-letter { width: 100% !important; min-height: 0 !important; height: auto !important; padding: 0 !important; border: 0 !important; }
-      .card.size-4x6 { width: 6in !important; height: 4in !important; padding: .18in .22in !important; border: 0; break-after: page; page-break-after: always; }
-      .card.size-5x7 { width: 5in !important; height: 7in !important; padding: .25in !important; border: 0; break-after: page; page-break-after: always; }
-      .card.size-3x5 { width: 5in !important; height: 3in !important; padding: .14in .18in !important; border: 0; break-after: page; page-break-after: always; }
-      .card.size-4x6.allow-overflow, .card.size-3x5.allow-overflow, .card.size-5x7.allow-overflow { height: auto !important; overflow: visible !important; }
+      .card.size-3x5, .card.size-4x6, .card.size-5x7 { border: 0; break-after: page; page-break-after: always; }
       .card:last-child { break-after: auto; page-break-after: auto; }
       .card.size-phone { width: 100% !important; min-height: 0 !important; border: 0; border-radius: 0; }
     }

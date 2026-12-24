@@ -8,8 +8,9 @@ A Chrome Manifest V3 extension for **Chrome Browser on Windows and Mac** that tu
 
 - **Multiple Card Formats**:
   - **Phone Cook View** (`390px` single-column layout)
-  - **4x6 Index Card** (`6" x 4"`)
-  - **5x7 Card** (`5" x 7"`)
+  - **3x5 Index Card** (`5" x 3"` landscape)
+  - **4x6 Index Card** (`6" x 4"` landscape)
+  - **5x7 Card** (`7" x 5"` landscape)
   - **8x11 Page / US Letter** (`8.5" x 11"`)
 - **Ingredient Unit Conversions**: Switch ingredients between **As Written**, **Weight (g)**, and **Volume (US)** using ingredient-specific density estimates.
 - **Color Themes & Dyslexia-Friendly Fonts**: Choose from 7 color themes (`Classic Cream`, `Editorial Clean`, `Soft Oat (Low-Glare)`, `Botanical Sage`, `Heirloom Terracotta`, `Midnight Kitchen`, `Ink-Saver Mono`) and 7 fonts, including bundled offline dyslexia-friendly fonts (**OpenDyslexic**, **Atkinson Hyperlegible**, **Lexend**, and **Verdana**) alongside standard serif/sans/slab options.
