@@ -2,6 +2,15 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.2.8] - 2026-12-24
+
+### Fixed
+- Fixed saved recipes disappearing from the Virtual Recipe Box when several workspace tabs were open. Saves, renames, and removals now apply to the latest stored list, and open tabs stay in step with each other.
+- Fixed `Build-Release.ps1` packing development files into the store ZIP, and changed its ZIP entry names to use forward slashes.
+
+### Changed
+- `Build-Release.ps1` now keeps existing icons unless `-RegenerateIcons` is passed, and updates only `version` and `version_name` in `manifest.json`.
+
 ## [1.2.7] - 2026-12-22
 
 ### Changed
