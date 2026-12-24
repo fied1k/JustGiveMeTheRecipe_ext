@@ -970,6 +970,13 @@ el("shareBtn").addEventListener("click", async () => {
     return;
   }
   const recipe = getRecipeData();
+  let stepNumber = 1;
+  const stepLines = recipe.steps.map((step) => {
+    const li = makeStepElement(step, stepNumber);
+    if (li.classList.contains("step-subhead")) return li.textContent;
+    stepNumber += 1;
+    return `${li.value}. ${li.textContent}`;
+  });
   const recipeText = [
     recipe.title,
     recipe.times,
@@ -979,7 +986,7 @@ el("shareBtn").addEventListener("click", async () => {
     ...recipe.ingredients.map((item) => `• ${item}`),
     "",
     "Instructions:",
-    ...recipe.steps.map((step, index) => `${index + 1}. ${step}`),
+    ...stepLines,
     recipe.notes ? `\nNotes: ${recipe.notes}` : ""
   ].filter(Boolean).join("\n");
   try {

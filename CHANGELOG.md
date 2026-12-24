@@ -12,7 +12,7 @@ All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) wil
 - Redesigned the sidebar with side-by-side format and measure buttons, and gave recipe cards a plain background.
 
 ### Fixed
-- Fixed instruction numbering counting subheads as steps.
+- Fixed instruction numbering counting subheads as steps, on cards and in shared text.
 
 ## [1.2.8] - 2026-12-24
 
