@@ -1052,6 +1052,8 @@ el("convertValueBtn").addEventListener("click", () => {
 function applySavedDefaults(defaultTheme, defaultFont, defaultUnitMode) {
   const themeSel = el("themeSelect");
   const fontSel = el("fontSelect");
+  // Ink-Saver Mono was removed; Editorial Clean is the remaining plain white card.
+  if (defaultTheme === "theme-mono") defaultTheme = "theme-editorial";
   if (defaultTheme && Array.from(themeSel.options).some((o) => o.value === defaultTheme)) {
     themeSel.value = defaultTheme;
   }

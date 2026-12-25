@@ -1,6 +1,6 @@
 # Just Give Me The Recipe
 
-**Version:** 1.2.9
+**Version:** 1.3.0
 
 A Chrome Manifest V3 extension for **Chrome Browser on Windows and Mac** that turns any recipe webpage or pasted recipe text into a clean, printable recipe card or mobile-friendly cook view.
 
@@ -13,7 +13,7 @@ A Chrome Manifest V3 extension for **Chrome Browser on Windows and Mac** that tu
   - **5x7 Card** (`7" x 5"` landscape)
   - **8x11 Page / US Letter** (`8.5" x 11"`)
 - **Ingredient Unit Conversions**: Switch ingredients between **As Written**, **Weight (g)**, and **Volume (US)** using ingredient-specific density estimates.
-- **Color Themes & Dyslexia-Friendly Fonts**: Choose from 7 color themes (`Classic Cream`, `Editorial Clean`, `Soft Oat (Low-Glare)`, `Botanical Sage`, `Heirloom Terracotta`, `Midnight Kitchen`, `Ink-Saver Mono`) and 7 fonts, including bundled offline dyslexia-friendly fonts (**OpenDyslexic**, **Atkinson Hyperlegible**, **Lexend**, and **Verdana**) alongside standard serif/sans/slab options.
+- **Color Themes & Dyslexia-Friendly Fonts**: Choose from 11 color themes (`Classic Cream`, `Editorial Clean`, `Soft Oat (Low-Glare)`, `Botanical Sage`, `Heirloom Terracotta`, `Midnight Kitchen`, `Blue Enamel`, `Red Gingham`, `Lemon Butter`, `Beet Pink`, `Chalkboard`) and 7 fonts, including bundled offline dyslexia-friendly fonts (**OpenDyslexic**, **Atkinson Hyperlegible**, **Lexend**, and **Verdana**) alongside standard serif/sans/slab options.
 - **Saved Default Theme & Font**: Open **Settings** and click **Make these my defaults** to keep your preferred color theme, font, and measures across sessions.
 - **Virtual Recipe Box**: Save recipes in browser storage with **Save this recipe** or the star, then reopen them from the recipe list.
 - **Resume Where You Left Off**: The workspace opens the last recipe you edited, or loads the sample tortilla recipe if no recipe has been used yet.

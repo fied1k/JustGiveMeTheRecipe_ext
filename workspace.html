@@ -142,6 +142,10 @@
       background-color: var(--card-bg);
       font-weight: 700;
     }
+    #themeSelect.theme-blue-enamel, #themeSelect option.theme-blue-enamel, #themeSelect option.theme-blue-enamel:hover {
+      color: #fff;
+      background-color: var(--accent);
+    }
     #fontSelect, #fontSelect option { font-family: var(--card-font); }
     #fontSelect optgroup { font-family: "Segoe UI", system-ui, sans-serif; }
     /* Chrome 135+ lets a select's list be styled fully. Older versions keep the native list. */
@@ -170,6 +174,14 @@
         margin: 4px 0;
         border: 1px solid var(--border);
         border-left: 6px solid var(--accent);
+      }
+      #themeSelect option.theme-red-gingham {
+        border-left-color: transparent;
+        background-image: var(--gingham);
+        background-origin: border-box;
+        background-position: 0 0;
+        background-repeat: repeat-y;
+        background-size: 6px 6px;
       }
       #themeSelect option:hover { background-color: var(--card-bg); box-shadow: 0 0 0 2px #2a262255; }
     }
@@ -321,6 +333,7 @@
       display: flex;
       flex-shrink: 0;
       flex-direction: column;
+      padding: var(--pad-y) var(--pad-x);
       border: 1px solid var(--border);
       color: var(--ink);
       background-color: var(--card-bg);
@@ -330,7 +343,8 @@
     .size-letter {
       width: 8.5in;
       min-height: 11in;
-      padding: .3in;
+      --pad-y: .3in;
+      --pad-x: .3in;
       --base-fs: 16px;
       --item-gap: 5px;
       --line-h: 1.42;
@@ -341,7 +355,9 @@
     .size-3x5 {
       width: 5in;
       height: 3in;
-      padding: .16in .2in;
+      --pad-y: .16in;
+      --pad-x: .2in;
+      --check: 12px;
       --base-fs: 12px;
       --item-gap: 2px;
       --line-h: 1.28;
@@ -349,7 +365,8 @@
     .size-4x6 {
       width: 6in;
       height: 4in;
-      padding: .2in .24in;
+      --pad-y: .2in;
+      --pad-x: .24in;
       --base-fs: 12px;
       --item-gap: 3px;
       --line-h: 1.34;
@@ -357,7 +374,8 @@
     .size-5x7 {
       width: 7in;
       height: 5in;
-      padding: .26in .3in;
+      --pad-y: .26in;
+      --pad-x: .3in;
       --base-fs: 14px;
       --item-gap: 4px;
       --line-h: 1.38;
@@ -373,7 +391,9 @@
     .size-phone {
       width: min(100%, 840px);
       min-height: calc(100vh - 94px);
-      padding: 44px 50px;
+      --pad-y: 44px;
+      --pad-x: 50px;
+      --band-radius: 9px;
       border-radius: 10px;
       --base-fs: 20px;
       --item-gap: 7px;
@@ -422,16 +442,16 @@
       .stage { display: block; padding: 0; overflow: visible; background: #fff; }
       .card-container { display: block; }
       .card { box-shadow: none; break-inside: avoid; page-break-inside: avoid; }
-      .card.size-letter { width: 100% !important; min-height: 0 !important; height: auto !important; padding: 0 !important; border: 0 !important; }
+      .card.size-letter { width: 100% !important; min-height: 0 !important; height: auto !important; --pad-y: 0px; --pad-x: 0px; border: 0 !important; }
       .card.size-3x5, .card.size-4x6, .card.size-5x7 { border: 0; break-after: page; page-break-after: always; }
       .card:last-child { break-after: auto; page-break-after: auto; }
-      .card.size-phone { width: 100% !important; min-height: 0 !important; border: 0; border-radius: 0; }
+      .card.size-phone { width: 100% !important; min-height: 0 !important; --band-radius: 0; border: 0; border-radius: 0; }
     }
     @media (max-width: 760px) {
       body { height: auto; min-height: 100vh; overflow: auto; flex-direction: column; }
       .sidebar { flex: 0 0 auto; width: 100%; max-height: 48vh; }
       .stage { min-height: 55vh; padding: 12px; }
-      .size-phone { min-height: 70vh; padding: 20px; }
+      .size-phone { min-height: 70vh; --pad-y: 20px; --pad-x: 20px; }
     }
   </style>
   <style id="dynamicPageStyle">
@@ -471,7 +491,11 @@
             <option class="theme-sage" value="theme-sage">Botanical Sage</option>
             <option class="theme-terracotta" value="theme-terracotta">Heirloom Terracotta</option>
             <option class="theme-midnight" value="theme-midnight">Midnight Kitchen</option>
-            <option class="theme-mono" value="theme-mono">Ink-Saver Mono</option>
+            <option class="theme-blue-enamel" value="theme-blue-enamel">Blue Enamel</option>
+            <option class="theme-red-gingham" value="theme-red-gingham">Red Gingham</option>
+            <option class="theme-lemon-butter" value="theme-lemon-butter">Lemon Butter</option>
+            <option class="theme-beet-pink" value="theme-beet-pink">Beet Pink</option>
+            <option class="theme-chalkboard" value="theme-chalkboard">Chalkboard</option>
           </select>
         </div>
         <div>

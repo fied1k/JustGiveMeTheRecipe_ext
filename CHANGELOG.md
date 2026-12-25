@@ -2,11 +2,17 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-25
+
+### Added
+- Added five color themes: Blue Enamel, Red Gingham, Lemon Butter, Beet Pink, and Chalkboard. Chalkboard prints as black text on white, like Midnight Kitchen.
 
 ### Changed
 - Theme, font, and default measures now sit under a **Settings** button. Theme choices are shown in their own colors, and font choices in their own font.
 - Format is now one button that steps through the formats and shows the current one.
+
+### Removed
+- Removed the Ink-Saver Mono theme. If it was your saved default, the workspace now opens in Editorial Clean.
 
 ## [1.2.9] - 2026-12-24
 
