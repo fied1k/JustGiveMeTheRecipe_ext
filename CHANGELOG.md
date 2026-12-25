@@ -10,6 +10,7 @@ All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) wil
 ### Changed
 - Theme, font, and default measures now sit under a **Settings** button. Theme choices are shown in their own colors, and font choices in their own font.
 - Format is now one button that steps through the formats and shows the current one.
+- Replaced the store screenshots in `store-assets/` with ones that show the new sidebar and themes.
 
 ### Removed
 - Removed the Ink-Saver Mono theme. If it was your saved default, the workspace now opens in Editorial Clean.
