@@ -708,7 +708,7 @@ function performRenderAndFit() {
 }
 
 function renderAndFit() {
-  updateLookLabels();
+  updateControlLabels();
   if (debounceTimer) {
     clearTimeout(debounceTimer);
     debounceTimer = null;
@@ -922,14 +922,10 @@ function parsePastedRecipe(rawText) {
 el("sampleBtn").addEventListener("click", loadSampleTortilla);
 el("saveRecipeBtn").addEventListener("click", saveCurrentRecipe);
 el("saveRecipePreviewBtn").addEventListener("click", saveCurrentRecipe);
-document.querySelectorAll("[data-format]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    el("formatSelect").value = btn.dataset.format;
-    document.querySelectorAll("[data-format]").forEach((other) => {
-      other.setAttribute("aria-pressed", String(other === btn));
-    });
-    renderAndFit();
-  });
+el("formatCycleBtn").addEventListener("click", () => {
+  const select = el("formatSelect");
+  select.selectedIndex = (select.selectedIndex + 1) % select.options.length;
+  renderAndFit();
 });
 document.querySelectorAll("[data-mode]").forEach((btn) => {
   btn.addEventListener("click", () => setUnitMode(btn.dataset.mode, true));
@@ -937,20 +933,20 @@ document.querySelectorAll("[data-mode]").forEach((btn) => {
 el("measurementModeSelect").addEventListener("change", (event) => {
   setUnitMode(event.target.value, true);
 });
-// Theme and font buttons both open the same customize panel.
-["themeNameBtn", "fontNameBtn"].forEach((id) => {
-  el(id).addEventListener("click", () => {
-    const isOpen = el("customizePanel").classList.toggle("is-open");
-    ["themeNameBtn", "fontNameBtn"].forEach((otherId) => {
-      el(otherId).setAttribute("aria-expanded", String(isOpen));
-    });
-  });
+el("settingsBtn").addEventListener("click", () => {
+  const isOpen = el("settingsPanel").classList.toggle("is-open");
+  el("settingsBtn").setAttribute("aria-expanded", String(isOpen));
 });
-function updateLookLabels() {
-  const themeText = el("themeSelect").selectedOptions[0]?.textContent || "";
-  const fontText = el("fontSelect").selectedOptions[0]?.textContent || "";
-  el("themeNameBtn").textContent = `Theme: ${themeText} ›`;
-  el("fontNameBtn").textContent = `Font: ${fontText} ›`;
+// Show the current format on its button, and the chosen theme and font on their dropdowns.
+function updateControlLabels() {
+  const { options, selectedIndex } = el("formatSelect");
+  const next = options[(selectedIndex + 1) % options.length];
+  const name = options[selectedIndex].textContent;
+  el("formatName").textContent = name;
+  el("formatCount").textContent = `${selectedIndex + 1} of ${options.length}`;
+  el("formatCycleBtn").setAttribute("aria-label", `Format: ${name}. Switch to ${next.textContent}`);
+  el("themeSelect").className = el("themeSelect").value;
+  el("fontSelect").className = el("fontSelect").value;
 }
 el("savedRecipeSelect").addEventListener("change", (event) => {
   const recipe = savedRecipes.find((saved) => saved.id === event.target.value);
@@ -1056,6 +1052,8 @@ el("convertValueBtn").addEventListener("click", () => {
 function applySavedDefaults(defaultTheme, defaultFont, defaultUnitMode) {
   const themeSel = el("themeSelect");
   const fontSel = el("fontSelect");
+  // Ink-Saver Mono was removed; Editorial Clean is the remaining plain white card.
+  if (defaultTheme === "theme-mono") defaultTheme = "theme-editorial";
   if (defaultTheme && Array.from(themeSel.options).some((o) => o.value === defaultTheme)) {
     themeSel.value = defaultTheme;
   }

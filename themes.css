@@ -94,12 +94,66 @@
   --accent: #e08e6d;
   --border: #323b42;
 }
-.theme-mono {
-  --card-bg: #ffffff;
-  --ink: #000000;
-  --muted-ink: #222222;
-  --accent: #000000;
-  --border: #bbbbbb;
+.theme-blue-enamel {
+  --card-bg: #eaf2fb;
+  --ink: #14213a;
+  --muted-ink: #42506b;
+  --accent: #1b479c;
+  --border: #a9c2e6;
+}
+.theme-red-gingham {
+  --card-bg: #fffdfa;
+  --ink: #2a1715;
+  --muted-ink: #5f4642;
+  --accent: #b01c2b;
+  --border: #efc4c4;
+  --gingham:
+    linear-gradient(90deg, #c4202f99 50%, transparent 50%),
+    linear-gradient(#c4202f99 50%, transparent 50%);
+}
+.theme-lemon-butter {
+  --card-bg: #ffe48a;
+  --ink: #2a230c;
+  --muted-ink: #584812;
+  --accent: #1f5534;
+  --border: #dcb53a;
+}
+.theme-beet-pink {
+  --card-bg: #f9d5de;
+  --ink: #34101e;
+  --muted-ink: #6a3448;
+  --accent: #8c0f49;
+  --border: #e19fb2;
+}
+.theme-chalkboard {
+  --card-bg: #24463b;
+  --ink: #f3f5ec;
+  --muted-ink: #c6d4c9;
+  --accent: #ffd866;
+  --border: #547468;
+}
+
+/* Blue Enamel's title band and Red Gingham's strip reach the card's edges by undoing its
+   padding (--pad-y and --pad-x, set per format in workspace.html). They always print. */
+.card.theme-blue-enamel .card-header {
+  margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 10px;
+  padding: calc(var(--pad-y) * .8) var(--pad-x) 10px;
+  border: 0;
+  border-radius: var(--band-radius, 0) var(--band-radius, 0) 0 0;
+  background: var(--accent);
+  print-color-adjust: exact;
+}
+.card.theme-blue-enamel .card-header * { color: #fff; }
+.card.theme-red-gingham::before {
+  content: "";
+  flex: none;
+  height: calc(var(--check, 16px) * 1.5);
+  margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 12px;
+  border-radius: var(--band-radius, 0) var(--band-radius, 0) 0 0;
+  background-color: #fff;
+  background-image: var(--gingham);
+  background-size: var(--check, 16px) var(--check, 16px);
+  print-color-adjust: exact;
 }
 
 /* Font Families */
@@ -112,11 +166,14 @@
 .font-verdana { --card-font: Verdana, "Comic Sans MS", sans-serif; }
 
 @media print {
-  .theme-midnight {
+  /* Dark cards print as black text on white to save ink. */
+  .theme-midnight, .theme-chalkboard {
     --card-bg: #ffffff;
     --ink: #000000;
     --muted-ink: #333333;
     --accent: #000000;
     --border: #bbbbbb;
   }
+  /* The full page has no card padding in print, so the band needs its own. */
+  .card.size-letter.theme-blue-enamel .card-header { padding: .14in .18in; }
 }

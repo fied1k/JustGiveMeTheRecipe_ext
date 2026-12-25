@@ -42,7 +42,6 @@
       display: grid;
       gap: 6px;
     }
-    .seg-format { grid-template-columns: repeat(5, 1fr); }
     .seg-measures { grid-template-columns: repeat(3, 1fr); }
     .seg button {
       min-height: 34px;
@@ -61,7 +60,19 @@
       background: #2a2622;
       border-color: #2a2622;
     }
-    .look-btn { min-height: 36px; font-weight: 500; }
+    .cycle-btn, .settings-btn { display: flex; align-items: center; justify-content: space-between; }
+    .cycle-count { color: #6b5f4b; font-size: 12px; font-weight: 500; }
+    .settings-btn { margin-top: 4px; }
+    .settings-btn::after {
+      width: 7px;
+      height: 7px;
+      margin: -4px 4px 0 0;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      content: "";
+    }
+    .settings-btn[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(225deg); }
     .unit-view-label, .group-label {
       margin: 4px 2px -2px;
       color: #7a6c57;
@@ -125,6 +136,54 @@
       background: #fff;
       color: #2a2622;
       font: 14px "Segoe UI", system-ui, sans-serif;
+    }
+    #themeSelect, #themeSelect option {
+      color: var(--accent);
+      background-color: var(--card-bg);
+      font-weight: 700;
+    }
+    #themeSelect.theme-blue-enamel, #themeSelect option.theme-blue-enamel, #themeSelect option.theme-blue-enamel:hover {
+      color: #fff;
+      background-color: var(--accent);
+    }
+    #fontSelect, #fontSelect option { font-family: var(--card-font); }
+    #fontSelect optgroup { font-family: "Segoe UI", system-ui, sans-serif; }
+    /* Chrome 135+ lets a select's list be styled fully. Older versions keep the native list. */
+    @supports (appearance: base-select) {
+      .customize-panel select, .customize-panel select::picker(select) { appearance: base-select; }
+      .customize-panel select { display: flex; align-items: center; min-height: 38px; }
+      .customize-panel select::picker-icon { margin-left: auto; font-size: 10px; }
+      .customize-panel select::picker(select) {
+        /* Open below the box; scroll when space is short, and flip up only when there is hardly any. */
+        min-height: 180px;
+        position-try-order: normal;
+        margin-top: 4px;
+        padding: 6px;
+        border: 1px solid #cfc4ae;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 10px 26px #3a2c1a33;
+      }
+      .customize-panel option { min-height: 34px; padding: 6px 10px; border-radius: 6px; }
+      .customize-panel option:hover { background-color: #f4efe4; }
+      .customize-panel option:focus-visible { outline: 2px solid #24527a; outline-offset: -2px; }
+      .customize-panel option::checkmark { order: 1; margin-left: auto; }
+      .customize-panel optgroup { color: #6b5f4b; font-size: 12px; font-weight: 600; }
+      #fontSelect option { color: #2a2622; font-size: 15px; font-weight: 400; }
+      #themeSelect option {
+        margin: 4px 0;
+        border: 1px solid var(--border);
+        border-left: 6px solid var(--accent);
+      }
+      #themeSelect option.theme-red-gingham {
+        border-left-color: transparent;
+        background-image: var(--gingham);
+        background-origin: border-box;
+        background-position: 0 0;
+        background-repeat: repeat-y;
+        background-size: 6px 6px;
+      }
+      #themeSelect option:hover { background-color: var(--card-bg); box-shadow: 0 0 0 2px #2a262255; }
     }
     .customize-panel button, .edit-panel button {
       padding: 9px;
@@ -274,6 +333,7 @@
       display: flex;
       flex-shrink: 0;
       flex-direction: column;
+      padding: var(--pad-y) var(--pad-x);
       border: 1px solid var(--border);
       color: var(--ink);
       background-color: var(--card-bg);
@@ -283,7 +343,8 @@
     .size-letter {
       width: 8.5in;
       min-height: 11in;
-      padding: .3in;
+      --pad-y: .3in;
+      --pad-x: .3in;
       --base-fs: 16px;
       --item-gap: 5px;
       --line-h: 1.42;
@@ -294,7 +355,9 @@
     .size-3x5 {
       width: 5in;
       height: 3in;
-      padding: .16in .2in;
+      --pad-y: .16in;
+      --pad-x: .2in;
+      --check: 12px;
       --base-fs: 12px;
       --item-gap: 2px;
       --line-h: 1.28;
@@ -302,7 +365,8 @@
     .size-4x6 {
       width: 6in;
       height: 4in;
-      padding: .2in .24in;
+      --pad-y: .2in;
+      --pad-x: .24in;
       --base-fs: 12px;
       --item-gap: 3px;
       --line-h: 1.34;
@@ -310,7 +374,8 @@
     .size-5x7 {
       width: 7in;
       height: 5in;
-      padding: .26in .3in;
+      --pad-y: .26in;
+      --pad-x: .3in;
       --base-fs: 14px;
       --item-gap: 4px;
       --line-h: 1.38;
@@ -326,7 +391,9 @@
     .size-phone {
       width: min(100%, 840px);
       min-height: calc(100vh - 94px);
-      padding: 44px 50px;
+      --pad-y: 44px;
+      --pad-x: 50px;
+      --band-radius: 9px;
       border-radius: 10px;
       --base-fs: 20px;
       --item-gap: 7px;
@@ -375,16 +442,16 @@
       .stage { display: block; padding: 0; overflow: visible; background: #fff; }
       .card-container { display: block; }
       .card { box-shadow: none; break-inside: avoid; page-break-inside: avoid; }
-      .card.size-letter { width: 100% !important; min-height: 0 !important; height: auto !important; padding: 0 !important; border: 0 !important; }
+      .card.size-letter { width: 100% !important; min-height: 0 !important; height: auto !important; --pad-y: 0px; --pad-x: 0px; border: 0 !important; }
       .card.size-3x5, .card.size-4x6, .card.size-5x7 { border: 0; break-after: page; page-break-after: always; }
       .card:last-child { break-after: auto; page-break-after: auto; }
-      .card.size-phone { width: 100% !important; min-height: 0 !important; border: 0; border-radius: 0; }
+      .card.size-phone { width: 100% !important; min-height: 0 !important; --band-radius: 0; border: 0; border-radius: 0; }
     }
     @media (max-width: 760px) {
       body { height: auto; min-height: 100vh; overflow: auto; flex-direction: column; }
       .sidebar { flex: 0 0 auto; width: 100%; max-height: 48vh; }
       .stage { min-height: 55vh; padding: 12px; }
-      .size-phone { min-height: 70vh; padding: 20px; }
+      .size-phone { min-height: 70vh; --pad-y: 20px; --pad-x: 20px; }
     }
   </style>
   <style id="dynamicPageStyle">
@@ -397,13 +464,7 @@
 
     <div class="action-stack">
       <div class="group-label">Format</div>
-      <div class="seg seg-format" role="group" aria-label="Page format">
-        <button type="button" data-format="size-phone" aria-pressed="true">Phone</button>
-        <button type="button" data-format="size-3x5" aria-pressed="false">3×5</button>
-        <button type="button" data-format="size-4x6" aria-pressed="false">4×6</button>
-        <button type="button" data-format="size-5x7" aria-pressed="false">5×7</button>
-        <button type="button" data-format="size-letter" aria-pressed="false">8½×11</button>
-      </div>
+      <button class="side-action cycle-btn" id="formatCycleBtn" type="button"><span id="formatName">Phone view</span><span class="cycle-count" id="formatCount">1 of 5</span></button>
 
       <div class="group-label">Recipe box</div>
       <button class="side-action primary" id="saveRecipeBtn" type="button" title="Save in Virtual Recipe Box" aria-label="Save in Virtual Recipe Box">★ Save this recipe</button>
@@ -418,44 +479,47 @@
         <div class="recipe-box-status" id="recipeBoxStatus" role="status" aria-live="polite"></div>
       </div>
 
-      <div class="group-label">Look</div>
-      <button class="side-action look-btn" id="themeNameBtn" type="button" aria-expanded="false" aria-controls="customizePanel">Theme: Soft Oat ›</button>
-      <button class="side-action look-btn" id="fontNameBtn" type="button" aria-expanded="false" aria-controls="customizePanel">Font: Classic Serif ›</button>
-      <section class="customize-panel" id="customizePanel" aria-label="Customize recipe card">
+      <button class="side-action settings-btn" id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel">Settings</button>
+      <section class="customize-panel" id="settingsPanel" aria-label="Settings">
+        <div>
+          <label for="themeSelect">Theme</label>
+          <!-- The theme and font classes come from themes.css, so each choice previews itself. -->
+          <select id="themeSelect">
+            <option class="theme-classic" value="theme-classic">Classic Cream</option>
+            <option class="theme-editorial" value="theme-editorial">Editorial Clean</option>
+            <option class="theme-soft-oat" value="theme-soft-oat" selected>Soft Oat</option>
+            <option class="theme-sage" value="theme-sage">Botanical Sage</option>
+            <option class="theme-terracotta" value="theme-terracotta">Heirloom Terracotta</option>
+            <option class="theme-midnight" value="theme-midnight">Midnight Kitchen</option>
+            <option class="theme-blue-enamel" value="theme-blue-enamel">Blue Enamel</option>
+            <option class="theme-red-gingham" value="theme-red-gingham">Red Gingham</option>
+            <option class="theme-lemon-butter" value="theme-lemon-butter">Lemon Butter</option>
+            <option class="theme-beet-pink" value="theme-beet-pink">Beet Pink</option>
+            <option class="theme-chalkboard" value="theme-chalkboard">Chalkboard</option>
+          </select>
+        </div>
         <div>
           <label for="fontSelect">Font</label>
           <select id="fontSelect">
             <optgroup label="Standard">
-              <option value="font-serif">Classic Serif</option>
-              <option value="font-sans">Editorial Sans</option>
-              <option value="font-slab">Modern Slab</option>
+              <option class="font-serif" value="font-serif">Classic Serif</option>
+              <option class="font-sans" value="font-sans">Editorial Sans</option>
+              <option class="font-slab" value="font-slab">Modern Slab</option>
             </optgroup>
             <optgroup label="Reading-friendly">
-              <option value="font-opendyslexic">OpenDyslexic</option>
-              <option value="font-atkinson">Atkinson Hyperlegible</option>
-              <option value="font-lexend">Lexend</option>
-              <option value="font-verdana">Verdana</option>
+              <option class="font-opendyslexic" value="font-opendyslexic">OpenDyslexic</option>
+              <option class="font-atkinson" value="font-atkinson">Atkinson Hyperlegible</option>
+              <option class="font-lexend" value="font-lexend">Lexend</option>
+              <option class="font-verdana" value="font-verdana">Verdana</option>
             </optgroup>
-          </select>
-        </div>
-        <div>
-          <label for="themeSelect">Color scheme</label>
-          <select id="themeSelect">
-            <option value="theme-classic">Classic Cream</option>
-            <option value="theme-editorial">Editorial Clean</option>
-            <option value="theme-soft-oat" selected>Soft Oat</option>
-            <option value="theme-sage">Botanical Sage</option>
-            <option value="theme-terracotta">Heirloom Terracotta</option>
-            <option value="theme-midnight">Midnight Kitchen</option>
-            <option value="theme-mono">Ink-Saver Mono</option>
           </select>
         </div>
         <div>
           <label for="measurementModeSelect">Default measures</label>
           <select id="measurementModeSelect">
-            <option value="original" selected>As Written</option>
-            <option value="weight">Weight (g)</option>
-            <option value="volume">Volume (US)</option>
+            <option value="original" selected>As written</option>
+            <option value="weight">Grams</option>
+            <option value="volume">US volume</option>
           </select>
         </div>
         <button id="saveDefaultBtn" type="button">Make these my defaults</button>
@@ -575,11 +639,11 @@
     </details>
 
     <select id="formatSelect" aria-hidden="true" tabindex="-1">
-      <option value="size-phone" selected>Phone Mode</option>
-      <option value="size-3x5">3×5</option>
-      <option value="size-4x6">4×6</option>
-      <option value="size-5x7">5×7</option>
-      <option value="size-letter">8×11</option>
+      <option value="size-phone" selected>Phone view</option>
+      <option value="size-3x5">3×5 card</option>
+      <option value="size-4x6">4×6 card</option>
+      <option value="size-5x7">5×7 card</option>
+      <option value="size-letter">8½×11 page</option>
     </select>
     <div class="sr-only" id="sizeReadout" aria-live="polite"></div>
   </aside>
