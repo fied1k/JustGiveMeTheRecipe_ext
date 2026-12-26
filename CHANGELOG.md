@@ -2,6 +2,15 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.3.3] - 2026-12-25
+
+### Fixed
+- US volume no longer changes cups and spoons that are already written that way, such as 1/3 cup becoming ⅜ cup or 1/8 tsp becoming ¼ tsp.
+- Weights converted to US volume can now land on ⅓ and ⅔ cup, and never round down to 0 tsp.
+- Ranges such as "1 to 2 tbsp" stay as written instead of converting only the second number.
+- Amounts already in grams are left as written in Grams.
+- The unit converter shows clean densities, such as 120 instead of 119.99991943516501, and no longer shows "= ≈".
+
 ## [1.3.2] - 2026-12-25
 
 ### Added

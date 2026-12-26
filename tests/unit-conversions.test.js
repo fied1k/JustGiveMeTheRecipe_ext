@@ -43,7 +43,7 @@ test("uses the JSON densities and includes all listed ingredients", () => {
   assert.equal(ingredients.length, 95);
   ingredients.forEach((ingredient) => {
     assert.equal(
-      densityFor(ingredient.name) * 236.5882365,
+      Math.round(densityFor(ingredient.name) * 236.5882365 * 10) / 10,
       ingredient.gramsPerCup,
       `${ingredient.name} should resolve to its JSON density`
     );
@@ -111,4 +111,35 @@ test("handles sifted, loose, ounce and can-size wording", () => {
   assert.equal(convertLine("8 oz cheddar cheese", "weight").text, "≈ 227 g cheddar cheese");
   assert.equal(convertLine("8 oz cream cheese", "weight").text, "≈ 227 g cream cheese");
   assert.equal(convertLine("14 oz can diced tomatoes", "volume").text, "14 oz can diced tomatoes");
+});
+
+test("lists clean grams per cup", () => {
+  const perCup = Object.fromEntries(getIngredientDensities().map((item) => [item.name, item.gramsPerCup]));
+  assert.equal(perCup["All-purpose flour"], 120);
+  assert.equal(perCup["Granulated sugar"], 200);
+});
+
+test("rounds manual results correctly and leaves grams as written", () => {
+  assert.equal(convertAmount(1.005, "g", "g", 0, 2).value, 1.01);
+  assert.equal(convertLine("1/2 cup butter", "weight").text, "≈ 113 g butter");
+  assert.equal(convertLine("200 g all-purpose flour", "weight").text, "200 g all-purpose flour");
+});
+
+test("keeps cups and spoons as written in US volume", () => {
+  ["1/3 cup sugar", "2/3 cup sugar", "1/8 tsp salt", "1/16 tsp cayenne pepper", "4 tsp sugar"].forEach((line) => {
+    assert.equal(convertLine(line, "volume").text, line);
+  });
+});
+
+test("rounds weights to amounts a cook can measure", () => {
+  assert.equal(convertLine("40 g all-purpose flour", "volume").text, "≈ ⅓ cup all-purpose flour");
+  assert.equal(convertLine("200 g all-purpose flour", "volume").text, "≈ 1 ⅔ cups all-purpose flour");
+  assert.equal(convertLine("12.5 g sugar", "volume").text, "≈ 1 tbsp sugar");
+  assert.equal(convertLine("50 g sugar", "volume").text, "≈ ¼ cup sugar");
+  assert.equal(convertLine("0.75 g salt", "volume").text, "≈ ⅛ tsp salt");
+  assert.equal(convertLine("0.1 g salt", "volume").text, "0.1 g salt");
+});
+
+test("leaves worded ranges unchanged", () => {
+  assert.equal(convertLine("1 to 2 tbsp sugar", "weight").text, "1 to 2 tbsp sugar");
 });
