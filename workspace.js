@@ -1046,7 +1046,7 @@ el("convertValueBtn").addEventListener("click", () => {
     return;
   }
   const displayedValue = result.value.toFixed(precision);
-  output.textContent = `${amount} ${from.options[from.selectedIndex].textContent} = ${result.approximate ? "≈ " : ""}${displayedValue} ${result.unit}${result.approximate ? " (density estimate)" : ""}`;
+  output.textContent = `${amount} ${from.options[from.selectedIndex].textContent} ${result.approximate ? "≈" : "="} ${displayedValue} ${result.unit}${result.approximate ? " (density estimate)" : ""}`;
 });
 
 function applySavedDefaults(defaultTheme, defaultFont, defaultUnitMode) {

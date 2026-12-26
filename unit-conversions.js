@@ -151,9 +151,11 @@
   const FRACTION_LABELS = {
     "1/8": "⅛",
     "1/4": "¼",
+    "1/3": "⅓",
     "3/8": "⅜",
     "1/2": "½",
     "5/8": "⅝",
+    "2/3": "⅔",
     "3/4": "¾",
     "7/8": "⅞"
   };
@@ -200,49 +202,64 @@
     return entry ? entry.gramsPerMl : null;
   }
 
+  // Densities are stored per milliliter, so 120 g/cup comes back as 119.9999. One decimal restores it for display.
+  function gramsPerCup(gramsPerMl) {
+    return Math.round(gramsPerMl * CUP_ML * 10) / 10;
+  }
+
+  // The nudge keeps floating-point noise from turning an exact half, such as 0.75 at one decimal, down.
+  function roundTo(value, places) {
+    return Number((value * (1 + 1e-9)).toFixed(places));
+  }
+
   function getIngredientDensities() {
     return DENSITIES.map(({ name, gramsPerMl }) => ({
       name,
-      gramsPerCup: gramsPerMl * CUP_ML
+      gramsPerCup: gramsPerCup(gramsPerMl)
     }));
   }
 
-  function roundFraction(value, denominator) {
-    const rounded = Math.round(value * denominator) / denominator;
-    const whole = Math.floor(rounded + 1e-9);
-    const numerator = Math.round((rounded - whole) * denominator);
-    if (!numerator) return String(whole);
-    const divisor = gcd(numerator, denominator);
-    const fraction = `${numerator / divisor}/${denominator / divisor}`;
-    const label = FRACTION_LABELS[fraction];
-    if (!label) return rounded.toFixed(2).replace(/\.?0+$/, "");
-    return whole ? `${whole} ${label}` : label;
+  // Nearest amount a cook can measure, e.g. with denominators 8 and 3: ⅛, ¼, ⅓, ⅜, ½...
+  function roundFraction(value, denominators) {
+    let best = null;
+    denominators.forEach((denominator) => {
+      const numerator = Math.round(value * denominator);
+      const error = Math.abs(value - numerator / denominator);
+      if (!best || error < best.error - 1e-9) best = { numerator, denominator, error };
+    });
+    const whole = Math.floor(best.numerator / best.denominator);
+    const numerator = best.numerator % best.denominator;
+    if (!numerator) return { value: whole, text: String(whole) };
+    const divisor = gcd(numerator, best.denominator);
+    const label = FRACTION_LABELS[`${numerator / divisor}/${best.denominator / divisor}`];
+    return {
+      value: best.numerator / best.denominator,
+      text: whole ? `${whole} ${label}` : label
+    };
   }
 
   function gcd(a, b) {
     return b ? gcd(b, a % b) : a;
   }
 
+  // Null when the amount is too small to measure.
   function formatUSVolume(ml) {
-    const cups = ml / CUP_ML;
-    if (cups >= 0.25) {
-      const amount = roundFraction(cups, 8);
-      return { amount, unit: Math.round(cups * 8) / 8 <= 1 ? "cup" : "cups" };
-    }
-    const tablespoons = ml / VOLUME_TO_ML.tbsp;
-    if (tablespoons >= 1) {
-      const amount = roundFraction(tablespoons, 4);
-      return { amount, unit: amount === "1" ? "tbsp" : "tbsp" };
-    }
-    const teaspoons = ml / VOLUME_TO_ML.tsp;
-    const amount = roundFraction(teaspoons, 4);
-    return { amount, unit: amount === "1" ? "tsp" : "tsp" };
+    const teaspoons = roundFraction(ml / VOLUME_TO_ML.tsp, [8]);
+    if (teaspoons.value < 1) return teaspoons.value ? { amount: teaspoons.text, unit: "tsp" } : null;
+    const wholeTeaspoons = roundFraction(ml / VOLUME_TO_ML.tsp, [4]);
+    if (wholeTeaspoons.value < 3) return { amount: wholeTeaspoons.text, unit: "tsp" };
+    const tablespoons = roundFraction(ml / VOLUME_TO_ML.tbsp, [4]);
+    if (tablespoons.value < 4) return { amount: tablespoons.text, unit: "tbsp" };
+    const cups = roundFraction(ml / CUP_ML, [8, 3]);
+    return { amount: cups.text, unit: cups.value <= 1 ? "cup" : "cups" };
   }
 
   // In recipes, "ounces" of a pourable liquid means fluid ounces.
   const LIQUID_START = /^\s*(?:of\s+)?(?:(?:whole|skim|2%|low[- ]fat|low[- ]sodium|warm|cold|hot|fresh|chicken|beef|vegetable|olive|canola|coconut|heavy|light|whipping|apple cider|white|lemon|lime)\s+)*(?:water|milk|buttermilk|half[- ]and[- ]half|cream|broth|stock|oil|vinegar|juice)\b(?!\s+(?:cheese|chocolate|chestnuts?|powder))/i;
   // Package sizes such as "14 oz can" are left alone in volume mode.
   const PACKAGE_START = /^\s*\)?\s*(?:cans?|jars?|packages?|pkg|bags?|box(?:es)?|bottles?|containers?)\b/i;
+
+  const RANGE_BEFORE = /[\d¼½¾⅓⅔⅛⅜⅝⅞]\s*(?:to|or|-|–|—)\s*$/i;
 
   function convertMeasurement(quantity, rawUnit, context, target) {
     let unit = normalizeUnit(rawUnit);
@@ -256,6 +273,10 @@
     const isWeight = Object.prototype.hasOwnProperty.call(WEIGHT_TO_GRAMS, unit);
     if (!isVolume && !isWeight) return null;
 
+    // Already in the units asked for: keep the written amount instead of rounding it again.
+    if (target === "weight" && unit === "g") return null;
+    if (target === "volume" && (unit === "tsp" || unit === "tbsp" || unit === "cup")) return null;
+
     if (target === "weight") {
       let grams;
       if (isWeight) {
@@ -265,7 +286,8 @@
         if (density === null) return null;
         grams = amount * VOLUME_TO_ML[unit] * density;
       }
-      const rounded = grams < 10 ? Math.round(grams * 10) / 10 : Math.round(grams);
+      const rounded = roundTo(grams, grams < 10 ? 1 : 0);
+      if (!rounded) return null;
       return { amount: String(rounded), unit: "g" };
     }
 
@@ -315,7 +337,7 @@
     }
 
     return {
-      value: Number(result.toFixed(places)),
+      value: roundTo(result, places),
       unit: UNIT_LABELS[to],
       approximate
     };
@@ -336,7 +358,9 @@
       const match = matches[i];
       const contextStart = match.index + match[0].length;
       const contextEnd = i + 1 < matches.length ? matches[i + 1].index : line.length;
-      const conversion = convertMeasurement(
+      // "1 to 2 cups" is a range: converting only the second number would make it wrong.
+      const isRange = RANGE_BEFORE.test(line.slice(cursor, match.index));
+      const conversion = isRange ? null : convertMeasurement(
         match.groups.quantity,
         match.groups.unit,
         line.slice(contextStart, contextEnd),
