@@ -42,7 +42,7 @@ The extension action:
 
 Run these before a Git push or GitHub release. Do all of them.
 
-1. Version: `manifest.json` is the only source. `.\Build-Release.ps1` raises the patch number, builds the ZIP, updates the README version line and sets the Android app (`../JustGiveMetheRecipeApp2`) to the same version. For a minor or major release, set `version` and `version_name` in `manifest.json` first, then run `.\Build-Release.ps1 -SkipVersionBump`.
+1. Version: `manifest.json` is the only source. `.\Build-Release.ps1` raises the patch number, builds the ZIP and updates the README version line. It changes only this repository; the Android app has its own version. For a minor or major release, set `version` and `version_name` in `manifest.json` first, then run `.\Build-Release.ps1 -SkipVersionBump`.
 2. Changelog: follow `../.agents/skills/changelog-generator/SKILL.md` to draft the entry from git commits since the last release. Add it to the top of `CHANGELOG.md` in the existing format: `## [x.y.z] - YYYY-MM-DD` with Added, Changed, Fixed or Removed.
 3. README: the script updates the `**Version:**` line. Update any feature that changed. Do not add a "One-Click Web Extraction" section or bullet.
 4. Run `npm test` and `npm run validate:submission`. Stop if either fails.
