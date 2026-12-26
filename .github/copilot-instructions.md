@@ -16,7 +16,8 @@ The extension action:
 - `workspace.js`: rendering, card pagination, pasted-text parsing, recipe box, saved defaults.
 - `themes.css`: font faces, color themes and font families.
 - `unit-conversions.js`: weight and volume conversion.
-- `images/`: the sidebar logo. It ships in the ZIP.
+- `skin.css`: the on-screen look (satin buttons, and a background and sidebar colour per theme). Screen only.
+- `images/`: the sidebar logo and theme backgrounds. They ship in the ZIP.
 - `tests/`: unit tests for extraction and conversions.
 
 ## Build and test

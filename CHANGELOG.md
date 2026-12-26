@@ -2,6 +2,17 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.3.2] - 2026-12-25
+
+### Added
+- Each of the 11 themes now has its own on-screen background and sidebar color.
+
+### Changed
+- The sidebar has a new look with satin buttons and icons. Save is red (navy on Red Gingham) and Settings is gold. Printed pages and cards are unchanged.
+
+### Fixed
+- The clean packaging script now includes the sidebar logo.
+
 ## [1.3.1] - 2026-12-25
 
 ### Added
