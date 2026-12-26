@@ -2,7 +2,7 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
-## [Unreleased]
+## [1.3.3] - 2026-12-25
 
 ### Fixed
 - US volume no longer changes cups and spoons that are already written that way, such as 1/3 cup becoming ⅜ cup or 1/8 tsp becoming ¼ tsp.
