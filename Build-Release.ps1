@@ -235,29 +235,13 @@ if (-not (Test-Path $manifestPath)) {
 }
 Write-Host "3. Updated manifest.json (version $newVersion)" -ForegroundColor Green
 
-# Keep the README and the Android app on the same version number
+# Keep the README on the same version number
 $utf8Plain = New-Object System.Text.UTF8Encoding($false)
 $readmePath = Join-Path $resolvedExtDir "README.md"
 if (Test-Path $readmePath) {
     $readme = [System.IO.File]::ReadAllText($readmePath)
     $readme = [regex]::Replace($readme, '(\*\*Version:\*\*[ \t]*)[0-9][^\s]*', ('${1}' + $newVersion))
     [System.IO.File]::WriteAllText($readmePath, $readme, $utf8Plain)
-}
-
-$gradlePath = [System.IO.Path]::GetFullPath((Join-Path $resolvedExtDir "../JustGiveMetheRecipeApp2/app/build.gradle.kts"))
-if (Test-Path $gradlePath) {
-    $gradle = [System.IO.File]::ReadAllText($gradlePath)
-    $nameMatch = [regex]::Match($gradle, 'versionName\s*=\s*"([^"]*)"')
-    $codeMatch = [regex]::Match($gradle, 'versionCode\s*=\s*(\d+)')
-    if ($nameMatch.Success -and $codeMatch.Success -and $nameMatch.Groups[1].Value -ne $newVersion) {
-        $newCode = [int]$codeMatch.Groups[1].Value + 1
-        $gradle = [regex]::Replace($gradle, 'versionName\s*=\s*"[^"]*"', ('versionName = "' + $newVersion + '"'))
-        $gradle = [regex]::Replace($gradle, 'versionCode\s*=\s*\d+', ('versionCode = ' + $newCode))
-        [System.IO.File]::WriteAllText($gradlePath, $gradle, $utf8Plain)
-        Write-Host "   Android app set to $newVersion (versionCode $newCode)" -ForegroundColor Green
-    }
-} else {
-    Write-Warning "Android app not found at $gradlePath; its version was not changed."
 }
 
 # 6. Package extension into clean Chrome Web Store .zip
