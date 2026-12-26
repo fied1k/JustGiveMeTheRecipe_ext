@@ -1,6 +1,6 @@
 # JustGiveMeTheRecipe Privacy Policy
 
-Effective date: December 21, 2026
+Effective date: December 25, 2026
 
 JustGiveMeTheRecipe is a Chrome extension that turns recipes into a clean, printable workspace. It processes your data on your device. The developer does not receive, collect or sell it, and the extension has no accounts, analytics, ads or tracking.
 
@@ -18,9 +18,13 @@ This data is used only to show, convert, print, share and save your recipes. It 
 
 ## Sharing
 
-The extension sends no data to the developer or to any server. If you press **Share**, the recipe title, times, servings, ingredients, steps and notes go to your device's share menu, and from there to the app or person you choose. That app's privacy policy then applies.
+The extension sends no recipe data or personal information to the developer or to any server. If you press **Share**, the recipe title, times, servings, ingredients, steps and notes go to your device's share menu, and from there to the app or person you choose. That app's privacy policy then applies.
 
 The extension contains links to outside websites, such as measurement references. Opening one is subject to that site's privacy policy.
+
+## Update check
+
+Copies installed manually (loaded unpacked, not from the Chrome Web Store) ask GitHub for the latest version number when the workspace opens. No recipe data is sent, but GitHub receives the usual request details, such as your IP address, under [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Chrome Web Store copies do not make this request.
 
 ## Permissions
 

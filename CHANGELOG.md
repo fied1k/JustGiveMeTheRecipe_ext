@@ -2,6 +2,22 @@
 
 All notable changes to **JustGiveMeTheRecipe** (formerly Recipe Card Studio) will be documented in this file.
 
+## [1.3.1] - 2026-12-25
+
+### Added
+- Added many more ingredients to the weight and volume converter, including peppers, herbs, vegetables, margarine and whipped cream.
+- The installed version now shows in **Settings**.
+- Unpacked installs check GitHub for a newer version and offer to update. Chrome Web Store installs are left to the store.
+- The new horizontal logo appears in the sidebar.
+
+### Changed
+- Ounces of pourable ingredients are treated as fluid ounces, and can and package sizes are left as written.
+- The release script now keeps the README and Android app versions in step, and leaves stray files out of the ZIP.
+- The privacy policy describes the update check.
+
+### Fixed
+- Fixed ingredients borrowing the wrong weight, such as milk chocolate, water chestnuts and rice flour.
+
 ## [1.3.0] - 2026-12-25
 
 ### Added

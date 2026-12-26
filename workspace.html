@@ -30,12 +30,8 @@
       background: #faf7f1;
       border-right: 1px solid #e2d9c8;
     }
-    .brand {
-      margin: 0;
-      color: #5b3d22;
-      font: 700 20px Georgia, serif;
-      letter-spacing: .01em;
-    }
+    .brand { flex: none; margin: 0; line-height: 0; }
+    .brand img { width: 100%; max-width: 264px; height: auto; border-radius: 10px; }
     .brand-caption { margin: -7px 0 0; color: #7a6c57; font-size: 11px; }
     .action-stack { display: grid; gap: 6px; }
     .seg {
@@ -460,7 +456,7 @@
 </head>
 <body>
   <aside class="sidebar">
-    <h1 class="brand">JGMTR!</h1>
+    <h1 class="brand"><img src="images/logo-horizontal.png" width="264" height="88" alt="Just Give Me The Recipe" /></h1>
 
     <div class="action-stack">
       <div class="group-label">Format</div>

@@ -40,7 +40,7 @@ test("uses the JSON densities and includes all listed ingredients", () => {
   assert.equal(convertLine("1 cup salt", "weight").text, "≈ 288 g salt");
   assert.equal(convertLine("1 cup sea salt", "weight").text, "1 cup sea salt");
   const ingredients = getIngredientDensities();
-  assert.equal(ingredients.length, 30);
+  assert.equal(ingredients.length, 95);
   ingredients.forEach((ingredient) => {
     assert.equal(
       densityFor(ingredient.name) * 236.5882365,
@@ -88,4 +88,27 @@ test("leaves unsupported ingredients and ranged quantities unchanged", () => {
 
 test("leaves non-measurement quantities unchanged", () => {
   assert.equal(convertLine("Bake at 350°F for 20 minutes", "weight").text, "Bake at 350°F for 20 minutes");
+});
+
+test("does not let a short name grab a different ingredient", () => {
+  ["cream of tartar", "ice cream", "cream corn", "cream style corn", "rice flour", "coconut flour", "garlic salt", "red pepper"].forEach((name) => {
+    assert.equal(densityFor(name), null, name);
+  });
+  assert.equal(convertLine("1 cup whipped cream", "weight").text, "≈ 60 g whipped cream");
+  assert.notEqual(densityFor("peanut butter"), densityFor("butter"));
+  assert.notEqual(densityFor("brown sugar"), densityFor("sugar"));
+  assert.notEqual(densityFor("almond flour"), densityFor("flour"));
+  assert.notEqual(densityFor("coconut oil"), densityFor("olive oil"));
+  assert.equal(densityFor("salted butter"), densityFor("unsalted butter"));
+});
+
+test("handles sifted, loose, ounce and can-size wording", () => {
+  assert.equal(convertLine("1 cup sifted flour", "weight").text, "≈ 115 g sifted flour");
+  assert.equal(convertLine("1 cup flour, sifted", "weight").text, "≈ 120 g flour, sifted");
+  assert.equal(convertLine("1 cup loosely packed brown sugar", "weight").text, "≈ 145 g loosely packed brown sugar");
+  assert.equal(convertLine("1 cup packed brown sugar", "weight").text, "≈ 213 g packed brown sugar");
+  assert.equal(convertLine("8 oz milk", "weight").text, "≈ 244 g milk");
+  assert.equal(convertLine("8 oz cheddar cheese", "weight").text, "≈ 227 g cheddar cheese");
+  assert.equal(convertLine("8 oz cream cheese", "weight").text, "≈ 227 g cream cheese");
+  assert.equal(convertLine("14 oz can diced tomatoes", "volume").text, "14 oz can diced tomatoes");
 });

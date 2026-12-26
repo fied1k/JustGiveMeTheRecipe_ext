@@ -1204,3 +1204,84 @@ if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
     loadSampleTortilla();
   }
 }
+
+// Show the installed version in Settings. It comes from manifest.json.
+if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getManifest) {
+  const manifest = chrome.runtime.getManifest();
+  const versionLine = document.createElement("p");
+  versionLine.textContent = `Version ${manifest.version_name || manifest.version}`;
+  versionLine.style.cssText = "margin:8px 0 0;font-size:11px;opacity:0.7";
+  el("settingsPanel").appendChild(versionLine);
+}
+
+// Offer newer releases from GitHub. Chrome Web Store installs have an update_url
+// and update themselves, so this only runs for unpacked installs.
+const UPDATE_REPO = "fied1k/JustGiveMeTheRecipe_ext";
+const SKIPPED_UPDATE_KEY = "jgmtr-skipped-update";
+
+function isNewerVersion(latest, current) {
+  const a = latest.split(".").map(Number);
+  const b = current.split(".").map(Number);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const diff = (a[i] || 0) - (b[i] || 0);
+    if (diff !== 0) return diff > 0;
+  }
+  return false;
+}
+
+async function findLatestRelease() {
+  const api = `https://api.github.com/repos/${UPDATE_REPO}`;
+  const plain = /^v?(\d+(?:\.\d+)*)$/;
+  const release = await fetch(`${api}/releases/latest`);
+  let tags = [];
+  if (release.ok) {
+    tags = [(await release.json()).tag_name];
+  } else {
+    // No published release yet, so fall back to version tags
+    const list = await fetch(`${api}/tags?per_page=100`);
+    if (list.ok) tags = (await list.json()).map((tag) => tag.name);
+  }
+  return tags.reduce((best, tag) => {
+    const match = plain.exec(tag);
+    if (!match || (best && !isNewerVersion(match[1], best.version))) return best;
+    return { version: match[1], url: `https://github.com/${UPDATE_REPO}/releases/tag/${tag}` };
+  }, null);
+}
+
+function showUpdateOffer({ version, url }) {
+  const bar = document.createElement("div");
+  bar.setAttribute("role", "status");
+  bar.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:10000;display:flex;gap:12px;align-items:center;padding:12px 16px;background:#fff;color:#222;border:1px solid #bbb;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:13px";
+  const text = document.createElement("span");
+  text.textContent = `Version ${version} is available.`;
+  const get = document.createElement("a");
+  get.textContent = "Get update";
+  get.href = url;
+  get.target = "_blank";
+  get.rel = "noopener";
+  const later = document.createElement("button");
+  later.type = "button";
+  later.textContent = "Not now";
+  later.addEventListener("click", () => {
+    try { localStorage.setItem(SKIPPED_UPDATE_KEY, version); } catch (error) { /* offer again next time */ }
+    bar.remove();
+  });
+  bar.append(text, get, later);
+  document.body.appendChild(bar);
+}
+
+async function checkForUpdate() {
+  if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.getManifest) return;
+  const manifest = chrome.runtime.getManifest();
+  if (manifest.update_url) return;
+  try {
+    const latest = await findLatestRelease();
+    if (!latest || !isNewerVersion(latest.version, manifest.version)) return;
+    if (localStorage.getItem(SKIPPED_UPDATE_KEY) === latest.version) return;
+    showUpdateOffer(latest);
+  } catch (error) {
+    // Offline or GitHub unreachable: stay quiet
+  }
+}
+
+checkForUpdate();

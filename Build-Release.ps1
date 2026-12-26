@@ -235,6 +235,31 @@ if (-not (Test-Path $manifestPath)) {
 }
 Write-Host "3. Updated manifest.json (version $newVersion)" -ForegroundColor Green
 
+# Keep the README and the Android app on the same version number
+$utf8Plain = New-Object System.Text.UTF8Encoding($false)
+$readmePath = Join-Path $resolvedExtDir "README.md"
+if (Test-Path $readmePath) {
+    $readme = [System.IO.File]::ReadAllText($readmePath)
+    $readme = [regex]::Replace($readme, '(\*\*Version:\*\*[ \t]*)[0-9][^\s]*', ('${1}' + $newVersion))
+    [System.IO.File]::WriteAllText($readmePath, $readme, $utf8Plain)
+}
+
+$gradlePath = [System.IO.Path]::GetFullPath((Join-Path $resolvedExtDir "../JustGiveMetheRecipeApp2/app/build.gradle.kts"))
+if (Test-Path $gradlePath) {
+    $gradle = [System.IO.File]::ReadAllText($gradlePath)
+    $nameMatch = [regex]::Match($gradle, 'versionName\s*=\s*"([^"]*)"')
+    $codeMatch = [regex]::Match($gradle, 'versionCode\s*=\s*(\d+)')
+    if ($nameMatch.Success -and $codeMatch.Success -and $nameMatch.Groups[1].Value -ne $newVersion) {
+        $newCode = [int]$codeMatch.Groups[1].Value + 1
+        $gradle = [regex]::Replace($gradle, 'versionName\s*=\s*"[^"]*"', ('versionName = "' + $newVersion + '"'))
+        $gradle = [regex]::Replace($gradle, 'versionCode\s*=\s*\d+', ('versionCode = ' + $newCode))
+        [System.IO.File]::WriteAllText($gradlePath, $gradle, $utf8Plain)
+        Write-Host "   Android app set to $newVersion (versionCode $newCode)" -ForegroundColor Green
+    }
+} else {
+    Write-Warning "Android app not found at $gradlePath; its version was not changed."
+}
+
 # 6. Package extension into clean Chrome Web Store .zip
 $zipPath = Join-Path $resolvedReleaseDir "jgmtr-extension-v$newVersion.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
@@ -242,7 +267,7 @@ if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 $stagingDir = Join-Path $env:TEMP ("cws-stage-" + [Guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $stagingDir -Force | Out-Null
 
-$excludePatterns = @("*.ps1", "*.py", "*.md", "icon-source.png", "promo-source.png", "release", ".*", "node_modules", "beta-notebook", "OldVersions", "tests", "skills", "store-assets", "test-extension.js", "validate-submission.js", "design-mockups.html", "screenshot1.png", "package*.json")
+$excludePatterns = @("*.ps1", "*.py", "*.md", "icon-source.png", "promo-source.png", "release", ".*", "node_modules", "beta-notebook", "OldVersions", "tests", "skills", "store-assets", "test-extension.js", "validate-submission.js", "design-mockups.html", "screenshot1.png", "package*.json", "unit-conversions.txt", "colorscheme.jpeg")
 Get-ChildItem -Path $resolvedExtDir -Exclude $excludePatterns | Copy-Item -Destination $stagingDir -Recurse -Force
 # Keep only the four manifest icons in the staged copy (source and working files are untouched)
 Get-ChildItem -Path (Join-Path $stagingDir "icons") -File -ErrorAction SilentlyContinue |
